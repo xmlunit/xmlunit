@@ -4,12 +4,20 @@
 
 * builds are reproducible now
 
+* placeholder parsing should now work properly with custom delimiters that contain regex capturing groups.
+  PR [#351](https://github.com/xmlunit/xmlunit/pull/351) by [@ishwarjha97](https://github.com/ishwarjha97)
+
+* When using `ParsingValidator` to validate W3C schema (which you should never do, use `JAXPValidator` instead) an
+  external DTD could be read even though `setDisableExternalEntities` has been set to `false`.
+  PR [#352](https://github.com/xmlunit/xmlunit/pull/352) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 * `${xmlunit.isDateTime}` now requires the whole text to be a date or date time and rejects values that are out of
   range for their field. Text following a date (`2020-01-01 not a date`) was silently ignored and out of range values
   (`2020-02-30`) rolled over into the next field before, so both passed the comparison. As a consequence a value
   only accepted by that prefix match, like a short date followed by a 24 hour time (`01/01/2020 15:00` in the `en-US`
   locale, whose short date time format is `M/d/yy, h:mm a`), now fails the comparison unless it matches one of the
   ISO formats.
+  PR [#348](https://github.com/xmlunit/xmlunit/pull/348) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
