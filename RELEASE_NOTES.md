@@ -4,6 +4,13 @@
 
 * builds are reproducible now
 
+* placeholder parsing should now work properly with custom delimiters that contain regex capturing groups.
+  PR [#351](https://github.com/xmlunit/xmlunit/pull/351) by [@ishwarjha97](https://github.com/ishwarjha97)
+
+* When using `ParsingValidator` to validate W3C schema (which you should never do, use `JAXPValidator` instead) an
+  external DTD could be read even though `setDisableExternalEntities` has been set to `false`.
+  PR [#352](https://github.com/xmlunit/xmlunit/pull/352) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.
