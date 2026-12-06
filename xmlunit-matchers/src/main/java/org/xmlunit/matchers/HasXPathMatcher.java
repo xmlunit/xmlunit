@@ -84,6 +84,12 @@ public class HasXPathMatcher extends BaseMatcher<Object> {
      * Sets the {@link DocumentBuilderFactory} to use when creating a
      * {@link org.w3c.dom.Document} from the XML input.
      *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
+     *
      * @param f the DocumentBuilderFactory to use
      * @return this
      * @since XMLUnit 2.6.0

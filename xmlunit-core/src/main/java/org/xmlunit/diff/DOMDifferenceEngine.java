@@ -71,6 +71,12 @@ public final class DOMDifferenceEngine extends AbstractDifferenceEngine {
      * {@code Source} passed to {@link #compare} is not already a
      * {@link javax.xml.transform.dom.DOMSource}.</p>
      *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
+     *
      * @param f {@code DocumentBuilderFactory} to use when creating a
      * {@link Document} from the {@link Source}s to compare.
      *
@@ -89,6 +95,12 @@ public final class DOMDifferenceEngine extends AbstractDifferenceEngine {
      *
      * <p>This is only used if the {@code Source} passed to {@link #compare}
      * is not already a {@link javax.xml.transform.dom.DOMSource}.</p>
+     *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
      *
      * @param f {@code DocumentBuilderFactory} to use when creating a
      * {@link Document} from the {@link Source}s to compare.

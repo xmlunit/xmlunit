@@ -39,6 +39,13 @@ public class JAXPXPathEngine implements XPathEngine {
     /**
      * Create an XPathEngine that uses a custom XPathFactory and a custom
      * DocumentBuilderFactory for parsing {@link Source}s that are not already DOM nodes.
+     *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
+     *
      * @param fac the XPathFactory to use
      * @param dbf the DocumentBuilderFactory to use
      * @since XMLUnit 2.12.1
@@ -64,6 +71,13 @@ public class JAXPXPathEngine implements XPathEngine {
     /**
      * Create an XPathEngine that uses JAXP's default XPathFactory with {@link XPathFactoryConfigurer#Default} applied
      * under the covers and a custom DocumentBuilderFactory for parsing {@link Source}s that are not already DOM nodes.
+     *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
+     *
      * @param dbf the DocumentBuilderFactory to use
      * @since XMLUnit 2.12.1
      */
