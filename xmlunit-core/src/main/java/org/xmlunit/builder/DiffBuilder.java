@@ -397,6 +397,12 @@ public class DiffBuilder implements DifferenceEngineConfigurer<DiffBuilder> {
      * and test not already are {@link
      * javax.xml.transform.dom.DOMSource}s.</p>
      *
+     * <p>The factory should be namespace aware. XMLUnit needs a
+     * namespace aware {@code DocumentBuilder} and will temporarily
+     * switch a factory that is not namespace aware, which is not
+     * safe if the same factory is used by multiple threads
+     * concurrently.</p>
+     *
      * @param f the DocumentBuilderFactory to use
      * @return this
      * @since XMLUnit 2.2.0
