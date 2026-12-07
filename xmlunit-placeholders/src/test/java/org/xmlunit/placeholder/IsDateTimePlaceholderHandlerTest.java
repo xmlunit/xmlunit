@@ -13,6 +13,8 @@
 */
 package org.xmlunit.placeholder;
 
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 import org.junit.Test;
@@ -44,10 +46,27 @@ public class IsDateTimePlaceholderHandlerTest {
                     "01/01/2020",
                     "2020-01-01T15:00",
                     "2020-01-01 15:00:00Z",
-                    "01/01/2020 15:00",
                 }) {
                 final ComparisonResult comparisonResult = placeholderHandler.evaluate(s);
                 assertThat(comparisonResult, equalTo(ComparisonResult.EQUAL));
+            }
+        } finally {
+            Locale.setDefault(l);
+        }
+    }
+
+    @Test
+    public void shouldAcceptTheLocalesOwnShortFormats() {
+        final Locale l = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            final Date now = new Date();
+            for (final DateFormat fmt : new DateFormat[] {
+                    DateFormat.getDateInstance(DateFormat.SHORT),
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT),
+                }) {
+                final String s = fmt.format(now);
+                assertThat(s, placeholderHandler.evaluate(s), equalTo(ComparisonResult.EQUAL));
             }
         } finally {
             Locale.setDefault(l);
@@ -72,7 +91,7 @@ public class IsDateTimePlaceholderHandlerTest {
                 "2020-01-01 not a date",
                 "2020-01-01garbage",
                 "2020-01-01T15:00:00Z and more",
-                "01/01/2020 15:00 not a date",
+                "01/01/2020 not a date",
             }) {
             assertThat(s, placeholderHandler.evaluate(s), equalTo(ComparisonResult.DIFFERENT));
         }

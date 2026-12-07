@@ -16,7 +16,6 @@ package org.xmlunit.placeholder;
 import java.text.DateFormat;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -93,10 +92,9 @@ public class IsDateTimePlaceholderHandler implements PlaceholderHandler {
         if (testText == null || "".equals(testText)) {
             return false;
         }
-        for (final DateFormat fmt : getLocaleFormats()) {
-            if (canParse(fmt, testText)) {
-                return true;
-            }
+        if (canParse(DateFormat.getDateInstance(DateFormat.SHORT), testText) ||
+            canParse(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT), testText)) {
+            return true;
         }
         final String isoText = EXTRA_FRACTION_DIGITS.matcher(testText).replaceFirst("$1");
         for (final String pattern : ISO_PATTERNS) {
@@ -105,20 +103,6 @@ public class IsDateTimePlaceholderHandler implements PlaceholderHandler {
             }
         }
         return false;
-    }
-
-    private static List<DateFormat> getLocaleFormats() {
-        final DateFormat shortDate = DateFormat.getDateInstance(DateFormat.SHORT);
-        final List<DateFormat> formats = new ArrayList<DateFormat>();
-        formats.add(shortDate);
-        formats.add(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT));
-        if (shortDate instanceof SimpleDateFormat) {
-            // short date followed by a 24 hour time like "01/01/2020 15:00"
-            final String datePattern = ((SimpleDateFormat) shortDate).toPattern();
-            formats.add(new SimpleDateFormat(datePattern + " HH:mm"));
-            formats.add(new SimpleDateFormat(datePattern + " HH:mm:ss"));
-        }
-        return formats;
     }
 
     private boolean canParse(final DateFormat fmt, final String testText) {
