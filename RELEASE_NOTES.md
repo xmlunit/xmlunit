@@ -16,6 +16,14 @@
   running comparisons or XPath evaluations.
   PR [#349](https://github.com/xmlunit/xmlunit/pull/349) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* `${xmlunit.isDateTime}` now requires the whole text to be a date or date time and rejects values that are out of
+  range for their field. Text following a date (`2020-01-01 not a date`) was silently ignored and out of range values
+  (`2020-02-30`) rolled over into the next field before, so both passed the comparison. As a consequence a value
+  only accepted by that prefix match, like a short date followed by a 24 hour time (`01/01/2020 15:00` in the `en-US`
+  locale, whose short date time format is `M/d/yy, h:mm a`), now fails the comparison unless it matches one of the
+  ISO formats.
+  PR [#348](https://github.com/xmlunit/xmlunit/pull/348) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.
