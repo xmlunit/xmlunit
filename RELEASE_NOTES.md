@@ -11,6 +11,11 @@
   external DTD could be read even though `setDisableExternalEntities` has been set to `false`.
   PR [#352](https://github.com/xmlunit/xmlunit/pull/352) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* documented that a `DocumentBuilderFactory` passed in explicitly should be namespace aware. XMLUnit temporarily
+  switches a factory that is not namespace aware, which is not safe if the same factory is shared by concurrently
+  running comparisons or XPath evaluations.
+  PR [#349](https://github.com/xmlunit/xmlunit/pull/349) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.

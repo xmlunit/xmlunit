@@ -119,6 +119,11 @@ public final class Convert {
      * source.  This may involve an XSLT identity transform in
      * toInputSource.</p>
      *
+     * <p>The factory should be namespace aware. If it is not, it
+     * will be switched to namespace aware temporarily while the
+     * DocumentBuilder is created, which is not safe if the same
+     * factory is used by multiple threads concurrently.</p>
+     *
      * @param s the source to convert
      * @param factory factory to use
      * @return the created Document
