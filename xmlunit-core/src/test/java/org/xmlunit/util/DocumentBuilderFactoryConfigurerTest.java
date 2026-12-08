@@ -15,15 +15,27 @@ package org.xmlunit.util;
 
 import java.io.StringReader;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.junit.Test;
+import org.xmlunit.builder.DiffBuilder;
+import org.xmlunit.builder.Input;
+import org.xmlunit.diff.Diff;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 public class DocumentBuilderFactoryConfigurerTest {
 
     private static final String DOCTYPE_DOC =
         "<!DOCTYPE foo><foo/>";
+
+    private static final String ENTITY_DOC_A =
+        "<!DOCTYPE foo [<!ENTITY e \"AAA\">]><foo><bar>&e;</bar></foo>";
+
+    private static final String ENTITY_DOC_B =
+        "<!DOCTYPE foo [<!ENTITY e \"BBB\">]><foo><bar>&e;</bar></foo>";
 
     private static boolean parses(DocumentBuilderFactory factory) throws Exception {
         factory.setNamespaceAware(true);
@@ -63,5 +75,26 @@ public class DocumentBuilderFactoryConfigurerTest {
         if (!parses(factory)) {
             fail("expected DOCTYPE declaration to be accepted by DefaultWithDTDParsing");
         }
+    }
+
+    @Test
+    public void defaultWithDtdParsingExpandsInternalEntityReferences() throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
+            .configure(DocumentBuilderFactory.newInstance());
+        factory.setNamespaceAware(true);
+        Document d = factory.newDocumentBuilder()
+            .parse(new InputSource(new StringReader(ENTITY_DOC_A)));
+        assertEquals("AAA", d.getDocumentElement().getTextContent());
+    }
+
+    @Test
+    public void defaultWithDtdParsingDetectsDifferingEntityReplacementText() {
+        Diff diff = DiffBuilder.compare(Input.fromString(ENTITY_DOC_A))
+            .withTest(Input.fromString(ENTITY_DOC_B))
+            .withDocumentBuilderFactory(DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
+                                        .configure(DocumentBuilderFactory.newInstance()))
+            .build();
+        assertTrue("expected differing entity replacement text to be detected",
+                   diff.hasDifferences());
     }
 }

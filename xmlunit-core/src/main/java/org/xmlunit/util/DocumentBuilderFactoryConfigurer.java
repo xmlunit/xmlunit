@@ -108,12 +108,15 @@ public class DocumentBuilderFactoryConfigurer {
     /**
      * A relaxed instance that allows DTD parsing but prohibits loading of external entities.
      *
+     * <p>Entity references are expanded as the replacement text is part of the document's content and
+     * invisible to the comparison otherwise. No external entity is loaded as DTD loading is disabled.</p>
+     *
      * @since XMLUnit 2.12.0
      */
     public static final DocumentBuilderFactoryConfigurer DefaultWithDTDParsing = builder()
         .withDTDLoadingDisabled()
         .withXIncludeAware(false)
-        .withExpandEntityReferences(false)
+        .withExpandEntityReferences(true)
         .build();
 
     /**
