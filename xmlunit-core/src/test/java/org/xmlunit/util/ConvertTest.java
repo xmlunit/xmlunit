@@ -216,6 +216,7 @@ public class ConvertTest {
         try {
             Convert.toDocument(new StreamSource(new File(TestResources.ANIMAL_FILE)),
                                dFac);
+            fail("should have thrown XMLUnitException");
         } catch (XMLUnitException ex) {
             // assert this is not a XMLUnitException subclass
             assertEquals(XMLUnitException.class, ex.getClass());
@@ -231,6 +232,7 @@ public class ConvertTest {
         try {
             Convert.toDocument(new StreamSource(new File(TestResources.ANIMAL_FILE)),
                                dFac);
+            fail("should have thrown XMLUnitException");
         } catch (XMLUnitException ex) {
             // assert this is not a XMLUnitException subclass
             assertEquals(XMLUnitException.class, ex.getClass());
