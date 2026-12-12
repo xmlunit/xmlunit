@@ -1092,6 +1092,44 @@ public class DOMDifferenceEngineTest extends AbstractDifferenceEngineTest {
                                     d2, new XPathContext()));
     }
 
+    @Test public void xsiTypesWithTrailingColon() {
+        Document d1 =
+            documentForString("<foo xsi:type='p1:Foo'"
+                              + " xmlns:p1='urn:xmlunit:test'"
+                              + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                              + "/>");
+        Document d2 =
+            documentForString("<foo xsi:type='p1:Foo:'"
+                              + " xmlns:p1='urn:xmlunit:test'"
+                              + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                              + "/>");
+        DOMDifferenceEngine d = new DOMDifferenceEngine();
+        DiffExpecter ex = new DiffExpecter(ComparisonType.ATTR_VALUE);
+        d.addDifferenceListener(ex);
+        d.setComparisonController(ComparisonControllers.StopWhenDifferent);
+        assertEquals(wrapAndStop(ComparisonResult.DIFFERENT),
+                     d.compareNodes(d1, new XPathContext(),
+                                    d2, new XPathContext()));
+    }
+
+    @Test public void xsiTypeConsistingOfColonsOnly() {
+        Document d1 =
+            documentForString("<foo xsi:type='Foo'"
+                              + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                              + "/>");
+        Document d2 =
+            documentForString("<foo xsi:type='::'"
+                              + " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                              + "/>");
+        DOMDifferenceEngine d = new DOMDifferenceEngine();
+        DiffExpecter ex = new DiffExpecter(ComparisonType.ATTR_VALUE);
+        d.addDifferenceListener(ex);
+        d.setComparisonController(ComparisonControllers.StopWhenDifferent);
+        assertEquals(wrapAndStop(ComparisonResult.DIFFERENT),
+                     d.compareNodes(d1, new XPathContext(),
+                                    d2, new XPathContext()));
+    }
+
     @Test public void xsiNil() {
         Document d1 =
             documentForString("<foo xsi:nil='true'"

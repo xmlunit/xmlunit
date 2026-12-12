@@ -802,22 +802,19 @@ public final class DOMDifferenceEngine extends AbstractDifferenceEngine {
         if (attribute == null) {
             return null;
         }
-        // split QName into prefix and local name
-        String[] pieces = attribute.getValue().split(":");
-        if (pieces.length < 2) {
-            // unprefixed name
-            pieces = new String[] { null, pieces[0] };
-        } else if (pieces.length > 2) {
-            // actually, this is not a valid QName - be lenient
-            pieces = new String[] {
-                pieces[0],
-                attribute.getValue().substring(pieces[0].length() + 1)
-            };
+        // split QName into prefix and local name at the first colon -
+        // String#split would drop an empty local name and turn a value
+        // that consists of colons only into an empty array
+        final String value = attribute.getValue();
+        final int colon = value.indexOf(':');
+        String prefix = colon < 0 ? null : value.substring(0, colon);
+        if ("".equals(prefix)) {
+            prefix = null;
         }
-        if ("".equals(pieces[0])) {
-            pieces[0] = null;
-        }
-        return new QName(attribute.lookupNamespaceURI(pieces[0]), pieces[1]);
+        // a local name containing further colons is not a valid QName
+        // - be lenient
+        final String localName = colon < 0 ? value : value.substring(colon + 1);
+        return new QName(attribute.lookupNamespaceURI(prefix), localName);
     }
 
     private static class Attributes {
