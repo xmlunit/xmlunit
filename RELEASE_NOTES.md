@@ -39,6 +39,12 @@
   method was called.
   PR [#347](https://github.com/xmlunit/xmlunit/pull/347) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the AssertJ modules now match an attribute name passed to `hasAttribute`, `haveAttribute`,
+  `doesNotHaveAttribute` or `extractingAttribute` against the attribute's qualified name as it is written
+  inside the document or against its `{NS-URI}LOCAL-NAME` form. Matching on the local name alone made a
+  namespace declaration like `xmlns:attr` and an attribute in a different namespace like `ns:attr` satisfy
+  an assertion about `attr`.
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.

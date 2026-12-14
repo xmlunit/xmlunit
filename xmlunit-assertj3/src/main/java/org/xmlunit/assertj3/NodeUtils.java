@@ -20,6 +20,7 @@ import org.xmlunit.util.Nodes;
 
 import java.util.Map;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import javax.xml.transform.Source;
 
@@ -47,10 +48,17 @@ class NodeUtils {
         return config.dbf != null ? Convert.toNode(s, config.dbf) : Convert.toNode(s);
     }
 
+    // an attribute is matched by the qualified name it carries inside
+    // the document or by its {NS-URI}LOCAL-NAME form, so a name
+    // without a prefix only matches an attribute without a prefix
     private static boolean matchQName(QName qName, String name) {
 
-        return qName.toString().equals(name)
-                || (qName.getPrefix() + ":" + qName.getLocalPart()).equals(name)
-                || qName.getLocalPart().equals(name);
+        final String prefix = qName.getPrefix();
+        final String qualifiedName = XMLConstants.DEFAULT_NS_PREFIX.equals(prefix)
+                ? qName.getLocalPart()
+                : prefix + ":" + qName.getLocalPart();
+
+        return qualifiedName.equals(name)
+                || qName.toString().equals(name);
     }
 }

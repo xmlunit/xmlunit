@@ -229,4 +229,78 @@ public class SingleNodeAssertHasAttributeTest {
                 .last()
                 .hasAttribute("attr2", "value2");
     }
+
+    @Test
+    public void testHasAttribute_withPrefixedName_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttribute("ns:attr", "value")
+                .hasAttribute("{https://www.xmlunit.org/test}attr", "value");
+    }
+
+    @Test
+    public void testHasAttribute_withNamespaceDeclarationByItsOwnName_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns=\"https://www.xmlunit.org/test\">" +
+                "   <entry xmlns:ns=\"https://www.xmlunit.org/other\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/*")
+                .first()
+                .hasAttribute("xmlns", "https://www.xmlunit.org/test");
+
+        assertThat(xml)
+                .nodesByXPath("/*/*")
+                .first()
+                .hasAttribute("xmlns:ns", "https://www.xmlunit.org/other");
+    }
+
+    @Test
+    public void testHasAttribute_withPrefixedAttributeAndUnprefixedName_shouldFailed() {
+
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nto have attribute:%n <attr>%nwith value:%n <value>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttribute("attr", "value");
+    }
+
+    @Test
+    public void testHasAttribute_withNamespaceDeclarationOnly_shouldFailed() {
+
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nto have attribute:%n <attr>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed>" +
+                "   <entry xmlns:attr=\"https://www.xmlunit.org/test\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttribute("attr");
+    }
 }
