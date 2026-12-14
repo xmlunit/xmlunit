@@ -257,6 +257,10 @@ public class DocumentBuilderFactoryConfigurer {
 
         /**
          * Configure whether the factory's expands entity references.
+         *
+         * <p>Due to <a href="https://bugs.openjdk.org/browse/JDK-8206132">a bug in Java</a> setting this to {@code
+         * false} will not have the desired effect in versions of Java prior to Java 13.</p>
+         *
          * @param b whether the factory should expand entity references
          * @return this
          */
