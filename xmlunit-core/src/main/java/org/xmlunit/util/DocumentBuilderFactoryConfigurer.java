@@ -117,6 +117,24 @@ public class DocumentBuilderFactoryConfigurer {
         .build();
 
     /**
+     * Like {@link #DefaultWithDTDParsing} but expands entity references.
+     *
+     * <p>{@link #DefaultWithDTDParsing} leaves an unexpanded {@code EntityReference} node in the DOM and the
+     * replacement text is not part of the comparison at all - two documents whose entity declarations expand to
+     * different text are seen as identical. Use this instance when the replacement text is content that should be
+     * compared.</p>
+     *
+     * <p>No external entity is loaded as DTD loading is still disabled.</p>
+     *
+     * @since XMLUnit 2.14.1
+     */
+    public static final DocumentBuilderFactoryConfigurer DefaultWithDTDParsingAndEntityExpansion = builder()
+        .withDTDLoadingDisabled()
+        .withXIncludeAware(false)
+        .withExpandEntityReferences(true)
+        .build();
+
+    /**
      * Builder for a DocumentBuilderFactoryConfigurer.
      *
      * @since XMLUnit 2.6.0
