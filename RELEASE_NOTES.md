@@ -27,6 +27,11 @@
 * `xsi:type` values are now split into prefix and local name at the first colon. `String#split` dropped an empty
   local name, so `p1:Foo:` was compared as `p1:Foo` and reported as equal, and a value consisting of colons only
   (`::`) made the comparison throw an `ArrayIndexOutOfBoundsException`.
+  PR [#359](https://github.com/xmlunit/xmlunit/pull/359) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
+* `XMLUnit.setEnableXXEProtection(true)` in the legacy module now also affects factories already created before the
+  method was called.
+  PR [#347](https://github.com/xmlunit/xmlunit/pull/347) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
