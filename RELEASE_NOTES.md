@@ -4,6 +4,12 @@
 
 * builds are reproducible now
 
+* added `DocumentBuilderFactoryConfigurer.DefaultWithDTDParsingAndEntityExpansion`, a variant of
+  `DefaultWithDTDParsing` that expands entity references. `DefaultWithDTDParsing` leaves an unexpanded
+  `EntityReference` node in the DOM and its replacement text is not compared at all, so two documents whose entity
+  declarations expand to different text are seen as identical. `DefaultWithDTDParsing` is unchanged.
+  PR [#357](https://github.com/xmlunit/xmlunit/pull/357) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 * placeholder parsing should now work properly with custom delimiters that contain regex capturing groups.
   PR [#351](https://github.com/xmlunit/xmlunit/pull/351) by [@ishwarjha97](https://github.com/ishwarjha97)
 

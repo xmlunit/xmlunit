@@ -78,8 +78,29 @@ public class DocumentBuilderFactoryConfigurerTest {
     }
 
     @Test
-    public void defaultWithDtdParsingExpandsInternalEntityReferences() throws Exception {
+    public void defaultWithDtdParsingDoesNotExpandInternalEntityReferences() throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
+            .configure(DocumentBuilderFactory.newInstance());
+        factory.setNamespaceAware(true);
+        Document d = factory.newDocumentBuilder()
+            .parse(new InputSource(new StringReader(ENTITY_DOC_A)));
+        assertEquals("", d.getDocumentElement().getTextContent());
+    }
+
+    @Test
+    public void defaultWithDtdParsingAndEntityExpansionAcceptsDoctype() throws Exception {
+        DocumentBuilderFactory factory =
+            DocumentBuilderFactoryConfigurer.DefaultWithDTDParsingAndEntityExpansion
+            .configure(DocumentBuilderFactory.newInstance());
+        if (!parses(factory)) {
+            fail("expected DOCTYPE declaration to be accepted by DefaultWithDTDParsingAndEntityExpansion");
+        }
+    }
+
+    @Test
+    public void defaultWithDtdParsingAndEntityExpansionExpandsInternalEntityReferences() throws Exception {
+        DocumentBuilderFactory factory =
+            DocumentBuilderFactoryConfigurer.DefaultWithDTDParsingAndEntityExpansion
             .configure(DocumentBuilderFactory.newInstance());
         factory.setNamespaceAware(true);
         Document d = factory.newDocumentBuilder()
@@ -88,11 +109,12 @@ public class DocumentBuilderFactoryConfigurerTest {
     }
 
     @Test
-    public void defaultWithDtdParsingDetectsDifferingEntityReplacementText() {
+    public void defaultWithDtdParsingAndEntityExpansionDetectsDifferingEntityReplacementText() {
         Diff diff = DiffBuilder.compare(Input.fromString(ENTITY_DOC_A))
             .withTest(Input.fromString(ENTITY_DOC_B))
-            .withDocumentBuilderFactory(DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
-                                        .configure(DocumentBuilderFactory.newInstance()))
+            .withDocumentBuilderFactory(
+                DocumentBuilderFactoryConfigurer.DefaultWithDTDParsingAndEntityExpansion
+                .configure(DocumentBuilderFactory.newInstance()))
             .build();
         assertTrue("expected differing entity replacement text to be detected",
                    diff.hasDifferences());
