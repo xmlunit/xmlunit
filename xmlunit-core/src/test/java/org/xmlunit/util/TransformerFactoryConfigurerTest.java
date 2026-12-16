@@ -27,6 +27,8 @@ import org.xmlunit.TestResources;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.junit.Assume.assumeTrue;
+import static org.xmlunit.testutil.JavaVersionSupport.isAtLeastJavaVersion;
 
 public class TransformerFactoryConfigurerTest {
 
@@ -40,6 +42,7 @@ public class TransformerFactoryConfigurerTest {
 
     @Test
     public void defaultStopsExtensionFunctionsOnRecentJdks() throws Exception {
+        assumeTrue(isAtLeastJavaVersion(12));
         TransformerFactory fac = TransformerFactoryConfigurer.Default
             .configure(TransformerFactory.newInstance());
         try {
@@ -70,6 +73,7 @@ public class TransformerFactoryConfigurerTest {
 
     @Test
     public void noExternalAccessStopsExtensionFunctionsOnRecentJdks() throws Exception {
+        assumeTrue(isAtLeastJavaVersion(12));
         TransformerFactory fac = TransformerFactoryConfigurer.NoExternalAccess
             .configure(TransformerFactory.newInstance());
         try {

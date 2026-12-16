@@ -18,7 +18,6 @@ import java.io.StringReader;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
-import org.junit.Assume;
 import org.junit.Test;
 import org.xmlunit.builder.DiffBuilder;
 import org.xmlunit.builder.Input;
@@ -27,6 +26,7 @@ import org.xmlunit.diff.Diff;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.junit.Assume.assumeTrue;
 import static org.xmlunit.testutil.JavaVersionSupport.isAtLeastJavaVersion;
 
 public class DocumentBuilderFactoryConfigurerTest {
@@ -82,8 +82,8 @@ public class DocumentBuilderFactoryConfigurerTest {
 
     @Test
     public void defaultWithDtdParsingDoesNotExpandInternalEntityReferences() throws Exception {
-        Assume.assumeTrue("skippped because of https://bugs.openjdk.org/browse/JDK-8206132",
-                          isAtLeastJavaVersion(13));
+        assumeTrue("skippped because of https://bugs.openjdk.org/browse/JDK-8206132",
+                   isAtLeastJavaVersion(13));
         DocumentBuilderFactory factory = DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
             .configure(DocumentBuilderFactory.newInstance());
         factory.setNamespaceAware(true);
