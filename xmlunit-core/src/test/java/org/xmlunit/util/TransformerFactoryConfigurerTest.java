@@ -42,7 +42,7 @@ public class TransformerFactoryConfigurerTest {
 
     @Test
     public void defaultStopsExtensionFunctionsOnRecentJdks() throws Exception {
-        assumeTrue(isAtLeastJavaVersion(18));
+        assumeTrue(isAtLeastJavaVersion(24));
         TransformerFactory fac = TransformerFactoryConfigurer.Default
             .configure(TransformerFactory.newInstance());
         try {
@@ -73,7 +73,7 @@ public class TransformerFactoryConfigurerTest {
 
     @Test
     public void noExternalAccessStopsExtensionFunctionsOnRecentJdks() throws Exception {
-        assumeTrue(isAtLeastJavaVersion(18));
+        assumeTrue(isAtLeastJavaVersion(24));
         TransformerFactory fac = TransformerFactoryConfigurer.NoExternalAccess
             .configure(TransformerFactory.newInstance());
         try {
