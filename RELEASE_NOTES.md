@@ -36,7 +36,8 @@
   PR [#359](https://github.com/xmlunit/xmlunit/pull/359) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 * `XMLUnit.setEnableXXEProtection(true)` in the legacy module now also affects factories already created before the
-  method was called.
+  method was called. The `XMLAssert.assertXMLValid` overloads that don't accept a `Validator` argument use the property
+  set via `XMLUnit.setEnableXXEProtection` when creating an implicit validator instance.
   PR [#347](https://github.com/xmlunit/xmlunit/pull/347) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 * the AssertJ modules now match an attribute name passed to `hasAttribute`, `haveAttribute`,

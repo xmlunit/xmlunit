@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2001-2007,2011,2014-2016,2022 Jeff Martin, Tim Bacon
+Copyright (c) 2001-2007,2011,2014-2016,2022,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -1086,7 +1086,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
      */
     public static void assertXMLValid(InputSource xml)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(xml));
+        Validator v = new Validator(xml);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
@@ -1099,7 +1101,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
      */
     public static void assertXMLValid(String xmlString)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(xmlString));
+        Validator v = new Validator(xmlString);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
@@ -1114,7 +1118,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
      */
     public static void assertXMLValid(InputSource xml, String systemId)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(xml, systemId));
+        Validator v = new Validator(xml, systemId);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
@@ -1129,7 +1135,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
      */
     public static void assertXMLValid(String xmlString, String systemId)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(xmlString, systemId));
+        Validator v = new Validator(xmlString, systemId);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
@@ -1147,7 +1155,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
     public static void assertXMLValid(InputSource xml, String systemId,
                                       String doctype)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(xml, systemId, doctype));
+        Validator v = new Validator(xml, systemId, doctype);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
@@ -1163,7 +1173,9 @@ public class XMLAssert extends Assert implements XSLTConstants {
      */
     public static void assertXMLValid(String xmlString, String systemId, String doctype)
         throws SAXException, ConfigurationException {
-        assertXMLValid(new Validator(new StringReader(xmlString), systemId, doctype));
+        Validator v = new Validator(new StringReader(xmlString), systemId, doctype);
+        v.setEnableXXEProtection(XMLUnit.getEnableXXEProtection());
+        assertXMLValid(v);
     }
 
     /**
