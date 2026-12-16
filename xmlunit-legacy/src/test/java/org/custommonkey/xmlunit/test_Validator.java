@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2001-2015 Jeff Martin, Tim Bacon
+Copyright (c) 2001-2015,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -61,7 +61,7 @@ public class test_Validator extends XMLTestCase {
         File xsdFile = new File(test_Constants.TEST_RESOURCE_DIR + "Book.xsd");
         assertTrue("xsdFile " + xsdFile.getAbsolutePath() + " exists",
                    xsdFile.exists());
-                
+
         try (InputStream xmlFile = test_Validator.class.getResourceAsStream("/BookXsdGenerated.xml")) {
             assertNotNull("xmlFile exists", xmlFile);
             validator = new Validator(new InputSource(xmlFile));
@@ -174,6 +174,46 @@ public class test_Validator extends XMLTestCase {
         // test XMLTestCase
         failXMLTestCaseTest(invalidXML);
         failXMLTestCaseTest(validator);
+    }
+
+    public void testXXEProtectionAppliesToValidation() throws Exception {
+        File secret = File.createTempFile("xmlunit-xxe-secret", ".txt");
+        secret.deleteOnExit();
+        FileWriter w = new FileWriter(secret);
+        try {
+            w.write("INJECTED");
+        } finally {
+            w.close();
+        }
+        File xsd = File.createTempFile("xmlunit-xxe", ".xsd");
+        xsd.deleteOnExit();
+        w = new FileWriter(xsd);
+        try {
+            w.write("<?xml version='1.0'?>"
+                    + "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>"
+                    + "<xs:element name='root'><xs:simpleType>"
+                    + "<xs:restriction base='xs:string'>"
+                    + "<xs:enumeration value='INJECTED'/>"
+                    + "</xs:restriction></xs:simpleType></xs:element></xs:schema>");
+        } finally {
+            w.close();
+        }
+        String instance = "<?xml version='1.0'?>"
+            + "<!DOCTYPE root [ <!ENTITY xxe SYSTEM '" + secret.toURI() + "'> ]>"
+            + "<root>&xxe;</root>";
+
+        // only matches enum when external entity is expanded
+        Validator validator = new Validator(new StringReader(instance));
+        validator.useXMLSchema(true);
+        validator.setEnableXXEProtection(false);
+        validator.setJAXP12SchemaSource(xsd);
+        assertTrue(validator.toString(), validator.isValid());
+
+        validator = new Validator(new StringReader(instance));
+        validator.useXMLSchema(true);
+        validator.setEnableXXEProtection(true);
+        validator.setJAXP12SchemaSource(xsd);
+        assertFalse(validator.toString(), validator.isValid());
     }
 
     private Document getDocument(String fromXML) throws Exception {
@@ -306,4 +346,3 @@ public class test_Validator extends XMLTestCase {
     }
 
 }
-
