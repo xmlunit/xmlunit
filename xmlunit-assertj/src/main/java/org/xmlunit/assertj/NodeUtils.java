@@ -30,12 +30,26 @@ class NodeUtils {
     }
 
     static String attributeValue(Node node, String attributeName) {
+        return attributeValue(node, attributeName, false);
+    }
+
+    // matches on the local name alone, so the name matches an attribute
+    // in any namespace as well as a namespace declaration carrying that
+    // local name
+    static String attributeValueByLocalName(Node node, String attributeLocalName) {
+        return attributeValue(node, attributeLocalName, true);
+    }
+
+    private static String attributeValue(Node node, String name, boolean localNameOnly) {
 
         Map<QName, String> attributes = Nodes.getAttributes(node);
 
         for (Map.Entry<QName, String> entry : attributes.entrySet()) {
             final QName qName = entry.getKey();
-            if (matchQName(qName, attributeName)) {
+            final boolean matches = localNameOnly
+                    ? qName.getLocalPart().equals(name)
+                    : matchQName(qName, name);
+            if (matches) {
                 return entry.getValue();
             }
         }

@@ -324,4 +324,44 @@ public class MultipleNodeAssertHaveAttributeTest {
                 .haveAttribute("attr1")
                 .haveAttribute("attr2", "value2");
     }
+
+    @Test
+    public void testHaveAttributeWithLocalName_forMixedPrefixes_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "   <entry attr=\"value\">" +
+                "       <title>title2</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .haveAttributeWithLocalName("attr")
+                .haveAttributeWithLocalName("attr", "value");
+    }
+
+    @Test
+    public void testHaveAttributeWithLocalName_shouldFailed() {
+
+        thrown.expectAssertionError("check node at index 1");
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nto have attribute:%n <attr>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "   <entry ns:other=\"value\">" +
+                "       <title>title2</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .haveAttributeWithLocalName("attr");
+    }
 }

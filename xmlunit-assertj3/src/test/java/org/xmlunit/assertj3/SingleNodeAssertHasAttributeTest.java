@@ -303,4 +303,56 @@ public class SingleNodeAssertHasAttributeTest {
                 .first()
                 .hasAttribute("attr");
     }
+
+    @Test
+    public void testHasAttributeWithLocalName_forPrefixedAttribute_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttributeWithLocalName("attr")
+                .hasAttributeWithLocalName("attr", "value");
+    }
+
+    @Test
+    public void testHasAttributeWithLocalName_forUnprefixedAttribute_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed>" +
+                "   <entry attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttributeWithLocalName("attr")
+                .hasAttributeWithLocalName("attr", "value");
+    }
+
+    @Test
+    public void testHasAttributeWithLocalName_forMissingAttribute_shouldFailed() {
+
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nto have attribute:%n <attr>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:other=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .hasAttributeWithLocalName("attr");
+    }
 }
