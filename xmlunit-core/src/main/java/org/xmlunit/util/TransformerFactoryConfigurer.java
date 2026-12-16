@@ -91,6 +91,9 @@ public class TransformerFactoryConfigurer {
     /**
      * The default instance which disables DTD loading and extension functions but still
      * allows loading of external stylesheets.
+     *
+     * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
+     * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
      */
     public static final TransformerFactoryConfigurer Default = builder()
         .withDTDLoadingDisabled()
@@ -110,6 +113,9 @@ public class TransformerFactoryConfigurer {
     /**
      * The instance which disables DTD loading as well as loading of
      * external stylesheets or extension functions.
+     *
+     * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
+     * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
      */
     public static final TransformerFactoryConfigurer NoExternalAccess = builder()
         .withDTDLoadingDisabled()
@@ -125,6 +131,8 @@ public class TransformerFactoryConfigurer {
      */
     public static final TransformerFactoryConfigurer NoDtdButExtensionFunctions = builder()
         .withDTDLoadingDisabled()
+        // default depends on implementation
+        .withExtensionFunctionsEnabled(true)
         .build();
 
     /**
@@ -136,6 +144,8 @@ public class TransformerFactoryConfigurer {
     public static final TransformerFactoryConfigurer NoExternalAccessButExtensionFunctions = builder()
         .withDTDLoadingDisabled()
         .withExternalStylesheetLoadingDisabled()
+        // default depends on implementation
+        .withExtensionFunctionsEnabled(true)
         .build();
 
     /**
@@ -234,7 +244,7 @@ public class TransformerFactoryConfigurer {
          * @since XMLUnit 2.10.0
          */
         public Builder withExtensionFunctionsDisabled() {
-            return withSafeAttribute("jdk.xml.enableExtensionFunctions", "false");
+            return withExtensionFunctionsEnabled(false);
         }
 
         /**
@@ -248,5 +258,17 @@ public class TransformerFactoryConfigurer {
             return withFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         }
 
+        /**
+         * Configures the factory to enable or disable extension functions.
+         * @param enabled whether to enable the feature
+         * @return this
+         *
+         * @since XMLUnit 2.14.1
+         */
+        public Builder withExtensionFunctionsEnabled(boolean enabled) {
+            return withSafeFeature("jdk.xml.enableExtensionFunctions", enabled)
+                // legacy
+                .withSafeFeature("http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions", enabled);
+        }
     }
 }
