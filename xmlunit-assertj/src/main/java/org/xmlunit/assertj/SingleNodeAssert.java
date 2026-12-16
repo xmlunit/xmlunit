@@ -124,6 +124,102 @@ public class SingleNodeAssert extends AbstractAssert<SingleNodeAssert, Node> {
     }
 
     /**
+     * Verifies that the actual node has an attribute whose local name is the given name,
+     * no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     *
+     * @throws AssertionError if the actual node is {@code null}.
+     * @throws AssertionError if node has no attribute with given local name.
+     * @param attributeLocalName local name of the expected attribute
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public SingleNodeAssert hasAttributeWithLocalName(String attributeLocalName) {
+        isNotNull();
+
+        final String value = NodeUtils.attributeValueByLocalName(actual, attributeLocalName);
+        if (value == null) {
+            throwAssertionError(shouldHaveAttribute(actual.getNodeName(), attributeLocalName));
+        }
+        return this;
+    }
+
+    /**
+     * Verifies that the actual node has an attribute whose local name is the given name and
+     * whose value is the given value, no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     *
+     * @throws AssertionError if the actual node is {@code null}.
+     * @throws AssertionError if node has no attribute with given local name and value.
+     * @param attributeLocalName local name of the expected attribute
+     * @param attributeValue expected attribute value
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public SingleNodeAssert hasAttributeWithLocalName(String attributeLocalName, String attributeValue) {
+        isNotNull();
+
+        final String value = NodeUtils.attributeValueByLocalName(actual, attributeLocalName);
+        if (value == null || !value.equals(attributeValue)) {
+            throwAssertionError(shouldHaveAttributeWithValue(actual.getNodeName(), attributeLocalName, attributeValue));
+        }
+
+        return this;
+    }
+
+    /**
+     * Verifies that the actual node has no attribute whose local name is the given name,
+     * no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     *
+     * @throws AssertionError if the actual node is {@code null}.
+     * @throws AssertionError if node has an attribute with given local name.
+     * @param attributeLocalName local name of the not-expected attribute
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public SingleNodeAssert doesNotHaveAttributeWithLocalName(String attributeLocalName) {
+        isNotNull();
+
+        final String value = NodeUtils.attributeValueByLocalName(actual, attributeLocalName);
+        if (value != null) {
+            throwAssertionError(shouldNotHaveAttribute(actual.getNodeName(), attributeLocalName));
+        }
+        return this;
+    }
+
+    /**
+     * Verifies that the actual node has no attribute whose local name is the given name and
+     * whose value is the given value, no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     *
+     * @throws AssertionError if the actual node is {@code null}.
+     * @throws AssertionError if node has an attribute with given local name and value.
+     * @param attributeLocalName local name of the expected attribute
+     * @param attributeValue not-expected attribute value
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public SingleNodeAssert doesNotHaveAttributeWithLocalName(String attributeLocalName, String attributeValue) {
+        isNotNull();
+
+        final String value = NodeUtils.attributeValueByLocalName(actual, attributeLocalName);
+        if (value != null && value.equals(attributeValue)) {
+            throwAssertionError(shouldNotHaveAttributeWithValue(actual.getNodeName(), attributeLocalName, attributeValue));
+        }
+
+        return this;
+    }
+
+    /**
      * Verifies that the actual node or any child node matches given {@code xPath}.
      * The actual node is the root for {@code xPath}.
      *

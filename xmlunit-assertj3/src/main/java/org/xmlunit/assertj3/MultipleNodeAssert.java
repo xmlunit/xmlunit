@@ -180,6 +180,120 @@ public class MultipleNodeAssert extends FactoryBasedNavigableIterableAssert<Mult
     }
 
     /**
+     * Verifies that all the actual nodes have an attribute whose local name is the given name,
+     * no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     * <p>
+     * If the actual nodes iterable is empty, this assertion succeeds as there is no elements to check.
+     *
+     * @throws AssertionError if the actual nodes iterable is {@code null}.
+     * @throws AssertionError if one or more nodes don't have an attribute with given local name.
+     * @param attributeLocalName local name of the expected attribute
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public MultipleNodeAssert haveAttributeWithLocalName(final String attributeLocalName) {
+        isNotNull();
+
+        allSatisfy(new SingleNodeAssertConsumer() {
+            @Override
+            public void accept(SingleNodeAssert singleNodeAssert) {
+                singleNodeAssert.hasAttributeWithLocalName(attributeLocalName);
+            }
+        });
+
+        return this;
+    }
+
+    /**
+     * Verifies that all the actual nodes have an attribute whose local name is the given name and
+     * whose value is the given value, no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     * <p>
+     * If the actual nodes iterable is empty, this assertion succeeds as there is no elements to check.
+     *
+     * @throws AssertionError if the actual nodes iterable is {@code null}.
+     * @throws AssertionError if one or more nodes don't have an attribute with given local name and value.
+     * @param attributeLocalName local name of the expected attribute
+     * @param attributeValue expected attribute value
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public MultipleNodeAssert haveAttributeWithLocalName(final String attributeLocalName, final String attributeValue) {
+        isNotNull();
+
+        allSatisfy(new SingleNodeAssertConsumer() {
+            @Override
+            public void accept(SingleNodeAssert singleNodeAssert) {
+                singleNodeAssert.hasAttributeWithLocalName(attributeLocalName, attributeValue);
+            }
+        });
+
+        return this;
+    }
+
+    /**
+     * Verifies that none of the actual nodes has an attribute whose local name is the given name,
+     * no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     * <p>
+     * If the actual nodes iterable is empty, this assertion succeeds as there is no elements to check.
+     *
+     * @throws AssertionError if the actual nodes iterable is {@code null}.
+     * @throws AssertionError if any node has an attribute with given local name.
+     * @param attributeLocalName local name of the not-expected attribute
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public MultipleNodeAssert doNotHaveAttributeWithLocalName(final String attributeLocalName) {
+        isNotNull();
+
+        allSatisfy(new SingleNodeAssertConsumer() {
+            @Override
+            public void accept(SingleNodeAssert singleNodeAssert) {
+                singleNodeAssert.doesNotHaveAttributeWithLocalName(attributeLocalName);
+            }
+        });
+
+        return this;
+    }
+
+    /**
+     * Verifies that none of the actual nodes has an attribute whose local name is the given name and
+     * whose value is the given value, no matter which namespace the attribute belongs to.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     * <p>
+     * If the actual nodes iterable is empty, this assertion succeeds as there is no elements to check.
+     *
+     * @throws AssertionError if the actual nodes iterable is {@code null}.
+     * @throws AssertionError if any node has an attribute with given local name and value.
+     * @param attributeLocalName local name of the not-expected attribute
+     * @param attributeValue not-expected attribute value
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public MultipleNodeAssert doNotHaveAttributeWithLocalName(final String attributeLocalName, final String attributeValue) {
+        isNotNull();
+
+        allSatisfy(new SingleNodeAssertConsumer() {
+            @Override
+            public void accept(SingleNodeAssert singleNodeAssert) {
+                singleNodeAssert.doesNotHaveAttributeWithLocalName(attributeLocalName, attributeValue);
+            }
+        });
+
+        return this;
+    }
+
+    /**
      * Verifies that any of actual nodes has given {@code xPath}.
      *
      * @throws AssertionError if the actual nodes iterable is {@code null}.
@@ -246,6 +360,34 @@ public class MultipleNodeAssert extends FactoryBasedNavigableIterableAssert<Mult
         }
 
         String extractedDescription = String.format("Extracted attribute: %s", attribute);
+        String description = Description.mostRelevantDescription(this.info.description(), extractedDescription);
+
+        return asListAssert(values).as(description);
+    }
+
+    /**
+     * Extracting values of the attribute whose local name is the given name, no matter which
+     * namespace the attribute belongs to.
+     * If a node doesn't have the attribute then {@code null} value is return.
+     * <p>
+     * Namespace declarations are attributes as well, so an element declaring
+     * {@code xmlns:attr} has an attribute with local name {@code attr}.
+     *
+     * @throws AssertionError if the actual nodes iterable is {@code null}.
+     * @param attributeLocalName local name of the attribute
+     * @return list assert of attribute values
+     * @since XMLUnit 2.14.1
+     */
+    public AbstractListAssert<?, List<? extends String>, String, ObjectAssert<String>> extractingAttributeWithLocalName(String attributeLocalName) {
+        isNotNull();
+
+        List<String> values = new ArrayList<>();
+
+        for (Node node : actual) {
+            values.add(NodeUtils.attributeValueByLocalName(node, attributeLocalName));
+        }
+
+        String extractedDescription = String.format("Extracted attribute: %s", attributeLocalName);
         String description = Description.mostRelevantDescription(this.info.description(), extractedDescription);
 
         return asListAssert(values).as(description);

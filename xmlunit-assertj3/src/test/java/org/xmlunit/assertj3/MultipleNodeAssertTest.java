@@ -307,4 +307,20 @@ public class MultipleNodeAssertTest {
                 .containsExactly("Matching header", "Header not matching");
     }
 
+
+    @Test
+    public void testExtractingAttributeWithLocalName_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr1=\"value1\" />" +
+                "   <entry attr1=\"value2\" />" +
+                "   <entry />" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .extractingAttributeWithLocalName("attr1")
+                .containsExactly("value1", "value2", null);
+    }
 }

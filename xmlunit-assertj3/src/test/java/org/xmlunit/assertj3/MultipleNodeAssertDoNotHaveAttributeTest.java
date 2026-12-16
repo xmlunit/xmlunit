@@ -338,4 +338,44 @@ public class MultipleNodeAssertDoNotHaveAttributeTest {
                 .doNotHaveAttribute("attr1");
         Mockito.verify(xFac).newXPath();
     }
+
+    @Test
+    public void testDoNotHaveAttributeWithLocalName_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:other=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "   <entry other=\"value\">" +
+                "       <title>title2</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .doNotHaveAttributeWithLocalName("attr")
+                .doNotHaveAttributeWithLocalName("other", "other value");
+    }
+
+    @Test
+    public void testDoNotHaveAttributeWithLocalName_forPrefixedAttribute_shouldFailed() {
+
+        thrown.expectAssertionError("check node at index 1");
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nnot to have attribute:%n <attr>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry other=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title2</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .doNotHaveAttributeWithLocalName("attr");
+    }
 }

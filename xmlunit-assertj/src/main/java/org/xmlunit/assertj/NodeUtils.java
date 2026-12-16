@@ -20,6 +20,7 @@ import org.xmlunit.util.Nodes;
 
 import java.util.Map;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import javax.xml.transform.Source;
 
@@ -29,12 +30,26 @@ class NodeUtils {
     }
 
     static String attributeValue(Node node, String attributeName) {
+        return attributeValue(node, attributeName, false);
+    }
+
+    // matches on the local name alone, so the name matches an attribute
+    // in any namespace as well as a namespace declaration carrying that
+    // local name
+    static String attributeValueByLocalName(Node node, String attributeLocalName) {
+        return attributeValue(node, attributeLocalName, true);
+    }
+
+    private static String attributeValue(Node node, String name, boolean localNameOnly) {
 
         Map<QName, String> attributes = Nodes.getAttributes(node);
 
         for (Map.Entry<QName, String> entry : attributes.entrySet()) {
             final QName qName = entry.getKey();
-            if (matchQName(qName, attributeName)) {
+            final boolean matches = localNameOnly
+                    ? qName.getLocalPart().equals(name)
+                    : matchQName(qName, name);
+            if (matches) {
                 return entry.getValue();
             }
         }
@@ -47,10 +62,17 @@ class NodeUtils {
         return config.dbf != null ? Convert.toNode(s, config.dbf) : Convert.toNode(s);
     }
 
+    // an attribute is matched by the qualified name it carries inside
+    // the document or by its {NS-URI}LOCAL-NAME form, so a name
+    // without a prefix only matches an attribute without a prefix
     private static boolean matchQName(QName qName, String name) {
 
-        return qName.toString().equals(name)
-                || (qName.getPrefix() + ":" + qName.getLocalPart()).equals(name)
-                || qName.getLocalPart().equals(name);
+        final String prefix = qName.getPrefix();
+        final String qualifiedName = XMLConstants.DEFAULT_NS_PREFIX.equals(prefix)
+                ? qName.getLocalPart()
+                : prefix + ":" + qName.getLocalPart();
+
+        return qualifiedName.equals(name)
+                || qName.toString().equals(name);
     }
 }
