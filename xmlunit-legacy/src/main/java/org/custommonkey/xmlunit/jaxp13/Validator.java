@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2008,2015,2022 Jeff Martin, Tim Bacon
+Copyright (c) 2008,2015,2022,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -61,6 +61,10 @@ import org.xml.sax.SAXParseException;
  * the instance document will be ignored if any schema source has been
  * set.  This means you must either specify all sources or none of
  * them to successfully validate instances.</p>
+ *
+ * <p><strong>Security note:</strong> by default external DTDs referenced by the instance document are accessed while it
+ * is validated. Use {@link #setEnableXXEProtection setEnableXXEProtection(true)} to forbid this when validating
+ * untrusted input.</p>
  */
 public class Validator {
     private final ArrayList<Source> sources = new ArrayList<Source>();
@@ -111,6 +115,15 @@ public class Validator {
     public void addSchemaSource(Source s) {
         sources.add(s);
         validator.setSchemaSources(sources.toArray(new Source[0]));
+    }
+
+    /**
+     * Enables or disables XXE protetion in the validator.
+     * @param enable {@code true} to enable XXE protection.
+     * @since XMLUnit 2.14.1
+     */
+    public void setEnableXXEProtection(boolean enable) {
+        validator.setDisableExternalDtdAccess(enable);
     }
 
     /**

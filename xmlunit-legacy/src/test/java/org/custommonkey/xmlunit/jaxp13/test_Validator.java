@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2008,2011,2014-2015 Jeff Martin, Tim Bacon
+Copyright (c) 2008,2011,2014-2015,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -37,7 +37,9 @@ POSSIBILITY OF SUCH DAMAGE.
 package org.custommonkey.xmlunit.jaxp13;
 
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.Iterator;
 import java.util.List;
 import javax.xml.transform.stream.StreamSource;
@@ -241,4 +243,41 @@ public class test_Validator extends TestCase {
         assertTrue(v.isInstanceValid(s));
     }
 
+    public void testXXEProtectionAppliesToInstanceValidation() throws Exception {
+        File secret = File.createTempFile("xmlunit-xxe-secret", ".txt");
+        secret.deleteOnExit();
+        FileWriter w = new FileWriter(secret);
+        try {
+            w.write("INJECTED");
+        } finally {
+            w.close();
+        }
+        File xsd = File.createTempFile("xmlunit-xxe", ".xsd");
+        xsd.deleteOnExit();
+        w = new FileWriter(xsd);
+        try {
+            w.write("<?xml version='1.0'?>"
+                    + "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>"
+                    + "<xs:element name='root'><xs:simpleType>"
+                    + "<xs:restriction base='xs:string'>"
+                    + "<xs:enumeration value='INJECTED'/>"
+                    + "</xs:restriction></xs:simpleType></xs:element></xs:schema>");
+        } finally {
+            w.close();
+        }
+        String instance = "<?xml version='1.0'?>"
+            + "<!DOCTYPE root [ <!ENTITY xxe SYSTEM '" + secret.toURI() + "'> ]>"
+            + "<root>&xxe;</root>";
+
+        // only matches enum when external entity is expanded
+        Validator v = new Validator();
+        v.setEnableXXEProtection(false);
+        v.addSchemaSource(new StreamSource(xsd));
+        assertTrue(v.isInstanceValid(new StreamSource(new StringReader(instance))));
+
+        v = new Validator();
+        v.setEnableXXEProtection(true);
+        v.addSchemaSource(new StreamSource(xsd));
+        assertFalse(v.isInstanceValid(new StreamSource(new StringReader(instance))));
+    }
 }

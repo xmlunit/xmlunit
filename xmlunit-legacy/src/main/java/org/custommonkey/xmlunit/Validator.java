@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2001-2007,2015-2016,2022 Jeff Martin, Tim Bacon
+Copyright (c) 2001-2007,2015-2016,2022,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -78,6 +78,10 @@ import javax.xml.transform.stream.StreamSource;
  *   to validate some XML against a completely different DTD
  * </li>
  * </ul>
+ *
+ * <p><strong>Security note:</strong> by default external DTDs referenced by the instance document are accessed while it
+ * is validated. Use {@link #setEnableXXEProtection setEnableXXEProtection(true)} to forbid this when validating
+ * untrusted input.</p>
  */
 public class Validator extends DefaultHandler {
     private final InputSource validationInputSource;
@@ -89,6 +93,7 @@ public class Validator extends DefaultHandler {
     private boolean useSchema = false;
 
     private Boolean isValid;
+    private boolean enableXXEProtection;
 
     /**
      * Baseline constructor: called by all others
@@ -264,6 +269,15 @@ public class Validator extends DefaultHandler {
     }
 
     /**
+     * Enables or disables XXE protetion in the validator.
+     * @param enable {@code true} to enable XXE protection.
+     * @since XMLUnit 2.14.1
+     */
+    public void setEnableXXEProtection(boolean enable) {
+        enableXXEProtection = enable;
+    }
+
+    /**
      * Perform the validation of the source against DTD / Schema.
      *
      * @return true if the input supplied to the constructor passes validation,
@@ -322,6 +336,7 @@ public class Validator extends DefaultHandler {
         }
         addSchemaSources(schemaSource, schemaSourceList);
         v.setSchemaSources(schemaSourceList.toArray(new Source[0]));
+        v.setDisableExternalEntities(enableXXEProtection);
 
         try {
             ValidationResult r =
