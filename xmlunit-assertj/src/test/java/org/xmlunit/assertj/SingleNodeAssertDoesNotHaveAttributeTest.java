@@ -263,4 +263,57 @@ public class SingleNodeAssertDoesNotHaveAttributeTest {
                 .last()
                 .doesNotHaveAttribute("attr2", "value2");
     }
+
+    @Test
+    public void testDoesNotHaveAttributeWithLocalName_shouldPass() {
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:other=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .doesNotHaveAttributeWithLocalName("attr")
+                .doesNotHaveAttributeWithLocalName("other", "other value");
+    }
+
+    @Test
+    public void testDoesNotHaveAttributeWithLocalName_forPrefixedAttribute_shouldFailed() {
+
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nnot to have attribute:%n <attr>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .doesNotHaveAttributeWithLocalName("attr");
+    }
+
+    @Test
+    public void testDoesNotHaveAttributeWithLocalName_withValue_forPrefixedAttribute_shouldFailed() {
+
+        thrown.expectAssertionError(format("Expecting:%n <entry>%nnot to have attribute:%n <attr>%nwith value:%n <value>"));
+
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<feed xmlns:ns=\"https://www.xmlunit.org/test\">" +
+                "   <entry ns:attr=\"value\">" +
+                "       <title>title1</title>" +
+                "   </entry>" +
+                "</feed>";
+
+        assertThat(xml)
+                .nodesByXPath("/feed/entry")
+                .first()
+                .doesNotHaveAttributeWithLocalName("attr", "value");
+    }
 }

@@ -39,10 +39,18 @@
   method was called.
   PR [#347](https://github.com/xmlunit/xmlunit/pull/347) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the AssertJ modules now match an attribute name passed to `hasAttribute`, `haveAttribute`,
+  `doesNotHaveAttribute` or `extractingAttribute` against the attribute's qualified name as it is written
+  inside the document or against its `{NS-URI}LOCAL-NAME` form. Matching on the local name alone made a
+  namespace declaration like `xmlns:attr` and an attribute in a different namespace like `ns:attr` satisfy
+  an assertion about `attr`. `hasAttributeWithLocalName`, `doesNotHaveAttributeWithLocalName`,
+  `haveAttributeWithLocalName`, `doNotHaveAttributeWithLocalName` and `extractingAttributeWithLocalName`
+  have been added for the cases where matching on the local name alone is what you want.
+  PR [#361](https://github.com/xmlunit/xmlunit/pull/361) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 * the two `Validator` classes in the legacy module have a new `setEnableXXEProtection` method that disables resolution
   of external entities when set to `true`. Not the
   PR [#363](https://github.com/xmlunit/xmlunit/pull/363) inspired by PR [#346](https://github.com/xmlunit/xmlunit/pull/346) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
-
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.
