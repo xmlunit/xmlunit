@@ -14,7 +14,6 @@
 package org.xmlunit.util;
 
 import java.io.StringReader;
-import java.lang.reflect.Method;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
@@ -28,6 +27,7 @@ import org.xmlunit.diff.Diff;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.xmlunit.testutil.JavaVersionSupport.isAtLeastJavaVersion;
 
 public class DocumentBuilderFactoryConfigurerTest {
 
@@ -83,7 +83,7 @@ public class DocumentBuilderFactoryConfigurerTest {
     @Test
     public void defaultWithDtdParsingDoesNotExpandInternalEntityReferences() throws Exception {
         Assume.assumeTrue("skippped because of https://bugs.openjdk.org/browse/JDK-8206132",
-                          isAtLeastJava13());
+                          isAtLeastJavaVersion(13));
         DocumentBuilderFactory factory = DocumentBuilderFactoryConfigurer.DefaultWithDTDParsing
             .configure(DocumentBuilderFactory.newInstance());
         factory.setNamespaceAware(true);
@@ -123,20 +123,5 @@ public class DocumentBuilderFactoryConfigurerTest {
             .build();
         assertTrue("expected differing entity replacement text to be detected",
                    diff.hasDifferences());
-    }
-
-    // deliberately crude method to determine whether currrent JVM is at least Java 13
-    private static boolean isAtLeastJava13() {
-        try {
-            Class<?> runtime = Class.forName("java.lang.Runtime");
-            Method versionMethod = runtime.getMethod("version", new Class[0]);
-            Object versionObject = versionMethod.invoke(null , new Object[0]);
-            Method featureMethod = versionObject.getClass()
-                .getMethod("feature", new Class[0]);
-            Object feature = featureMethod.invoke(versionObject, new Object[0]);
-            return 13 <= ((int) feature);
-        } catch (Throwable t) {
-            return false;
-        }
     }
 }
