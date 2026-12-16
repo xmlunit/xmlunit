@@ -52,6 +52,7 @@
 * the two `Validator` classes in the legacy module have a new `setEnableXXEProtection` method that disables resolution
   of external entities when set to `true`. Not the
   PR [#363](https://github.com/xmlunit/xmlunit/pull/363) inspired by PR [#346](https://github.com/xmlunit/xmlunit/pull/346) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 * `TransformerFactoryConfigurer` and `XPathFactoryConfigurer` used `jdk.xml.enableExtensionFunctions` as
   attribute/property rather than a feature when disabling extension functions. This has never done what has been
   promised. Now this is fixed but it may still not work for all implementations - Java's default transformer

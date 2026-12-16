@@ -139,14 +139,13 @@ public class TransformerFactoryConfigurer {
      * The instance which disables DTD loading as well as loading of
      * external stylesheets but allows extension functions.
      *
-     * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
-     * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
-     *
      * @since XMLUnit 2.10.0
      */
     public static final TransformerFactoryConfigurer NoExternalAccessButExtensionFunctions = builder()
         .withDTDLoadingDisabled()
         .withExternalStylesheetLoadingDisabled()
+        // default depends on implementation
+        .withExtensionFunctionsEnabled(true)
         .build();
 
     /**
@@ -260,7 +259,7 @@ public class TransformerFactoryConfigurer {
         }
 
         /**
-         * Configures the factory to not enable or disable extension functions.
+         * Configures the factory to enable or disable extension functions.
          * @param enabled whether to enable the feature
          * @return this
          *

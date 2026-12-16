@@ -94,8 +94,8 @@ public class XPathFactoryConfigurer {
      * <p>In order to disable extension functions XPathFactory#setProperty needs to exists which requires Java18 or
      * newer. {@link #SecureProcessing} should be available on any JDK.</p>
      *
-     * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
-     * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
+     * <p>Depending on your implementation a {@link XPathFactory} configured by this may not disable extension functions
+     * and you may be forced to enable {@link #SecureProcessing} instead.</p>
      */
     public static final XPathFactoryConfigurer Default = builder()
         .withExtensionFunctionsDisabled()
@@ -205,7 +205,7 @@ public class XPathFactoryConfigurer {
         }
 
         /**
-         * Configures the factory to not enable or disable extension functions.
+         * Configures the factory to enable or disable extension functions.
          * @param enabled whether to enable the feature
          * @return this
          *

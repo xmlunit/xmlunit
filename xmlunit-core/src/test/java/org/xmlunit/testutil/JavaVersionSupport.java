@@ -17,7 +17,7 @@ import java.lang.reflect.Method;
 
 public class JavaVersionSupport {
 
-    public static final int javaVersion;
+    private static final int javaVersion;
 
     static {
         int version = 0;

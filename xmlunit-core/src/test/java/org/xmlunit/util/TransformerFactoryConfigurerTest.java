@@ -102,6 +102,20 @@ public class TransformerFactoryConfigurerTest {
     }
 
     @Test
+    public void noExternalAccessButExtensionFunctionsAllowsExtensionFunctions() throws Exception {
+        TransformerFactory fac = TransformerFactoryConfigurer.NoExternalAccessButExtensionFunctions
+            .configure(TransformerFactory.newInstance());
+        try {
+            Transformer t = fac.newTransformer(
+                new StreamSource(new StringReader(EXTENSION_FUNCTION_STYLESHEET)));
+            t.transform(new StreamSource(new StringReader(INPUT)),
+                        new StreamResult(new StringWriter()));
+        } catch (TransformerException ex) {
+            fail("expected the extension function to be allowed");
+        }
+    }
+
+    @Test
     public void defaultStillAllowsExternalStylesheets() throws Exception {
         String animalXslUri = new File(TestResources.ANIMAL_XSL).getAbsoluteFile().toURI().toString();
         String importing =
