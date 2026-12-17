@@ -120,7 +120,7 @@ public final class Nodes {
     public static Node stripWhitespace(Node original) {
         Node cloned = original.cloneNode(true);
         cloned.normalize();
-        handleWsRec(cloned, false);
+        handleWsRec(cloned, TRIM);
         return cloned;
     }
 
@@ -134,13 +134,48 @@ public final class Nodes {
      * are replaced by space characters and consecutive whitespace
      * characaters are collapsed.</p>
      *
+     * <p>Whitespace is determined by {@link Character#isWhitespace},
+     * i.e. this uses Unicode's idea of whitespace rather than the more
+     * restricted subset considered whitespace by XML. Characters like
+     * U+2028 or U+3000 are replaced by spaces and collapsed even
+     * though they are ordinary characters as far as XML's S production
+     * is concerned. Use {@link #normalizeXmlWhitespace} if you want
+     * XML's definition to be used.</p>
+     *
      * @param original the original node
      * @return cloned node without empty text or cdata children and where all attributes and texts are normalized
      */
     public static Node normalizeWhitespace(Node original) {
         Node cloned = original.cloneNode(true);
         cloned.normalize();
-        handleWsRec(cloned, true);
+        handleWsRec(cloned, TRIM_AND_NORMALIZE);
+        return cloned;
+    }
+
+    /**
+     * Creates a new Node (of the same type as the original node) that
+     * is similar to the orginal but doesn't contain any empty text or
+     * CDATA nodes and where all textual content including attribute
+     * values or comments are trimmed and normalized.
+     *
+     * <p>"normalized" in this context means all XML whitespace
+     * characters are replaced by space characters and consecutive XML
+     * whitespace characters are collapsed.</p>
+     *
+     * <p>Unlike {@link #normalizeWhitespace} this uses XML's idea of
+     * whitespace - the characters matched by the S production of <a
+     * href="https://www.w3.org/TR/xml11/#NT-S">XML</a>, i.e. space,
+     * tab, carriage return and line feed - rather than the more
+     * extensive set considered whitespace by Unicode.</p>
+     *
+     * @param original the original node
+     * @return cloned node without empty text or cdata children and where all attributes and texts are normalized
+     * @since XMLUnit 2.14.1
+     */
+    public static Node normalizeXmlWhitespace(Node original) {
+        Node cloned = original.cloneNode(true);
+        cloned.normalize();
+        handleWsRec(cloned, XML_TRIM_AND_NORMALIZE);
         return cloned;
     }
 
@@ -187,22 +222,66 @@ public final class Nodes {
     }
 
     /**
+     * Whitespace as XML defines it - the characters matched by the S
+     * production: space, tab, carriage return and line feed.
+     */
+    private static boolean isXmlWhitespace(char c) {
+        return c == SPACE || c == '\t' || c == '\n' || c == '\r';
+    }
+
+    /**
+     * Removes leading and trailing characters XML considers
+     * whitespace.
+     *
+     * <p>{@code String#trim} can't be used as it removes all
+     * characters up to U+0020, which is a different set.</p>
+     */
+    static String xmlTrim(String s) {
+        int start = 0;
+        int end = s.length();
+        while (start < end && isXmlWhitespace(s.charAt(start))) {
+            start++;
+        }
+        while (end > start && isXmlWhitespace(s.charAt(end - 1))) {
+            end--;
+        }
+        return start == 0 && end == s.length() ? s : s.substring(start, end);
+    }
+
+    private static final Mapper<String, String> TRIM = new Mapper<String, String>() {
+        @Override
+        public String apply(String s) {
+            return s.trim();
+        }
+    };
+
+    private static final Mapper<String, String> TRIM_AND_NORMALIZE = new Mapper<String, String>() {
+        @Override
+        public String apply(String s) {
+            return normalize(s.trim());
+        }
+    };
+
+    private static final Mapper<String, String> XML_TRIM_AND_NORMALIZE = new Mapper<String, String>() {
+        @Override
+        public String apply(String s) {
+            return xmlNormalize(xmlTrim(s));
+        }
+    };
+
+    /**
      * Trims textual content of this node, removes empty text and
      * CDATA children, recurses into its child nodes.
      * @param n the node
-     * @param normalize whether to normalize whitespace as well
+     * @param handleWs how to trim and normalize a value
      */
-    private static void handleWsRec(Node n, boolean normalize) {
+    private static void handleWsRec(Node n, Mapper<String, String> handleWs) {
         if (n instanceof CharacterData || n instanceof ProcessingInstruction) {
-            String s = n.getNodeValue().trim();
-            if (normalize) {
-                s = normalize(s);
-            }
-            n.setNodeValue(s);
+            n.setNodeValue(handleWs.apply(n.getNodeValue()));
         }
         List<Node> toRemove = new LinkedList<Node>();
         for (Node child : new IterableNodeList(getChildNodes(n))) {
-            handleWsRec(child, normalize);
+            handleWsRec(child, handleWs);
             if (!(n instanceof Attr)
                 && (child instanceof Text)
                 && child.getNodeValue().length() == 0) {
@@ -216,7 +295,7 @@ public final class Nodes {
         if (attrs != null) {
             final int len = attrs.getLength();
             for (int i = 0; i < len; i++) {
-                handleWsRec(attrs.item(i), normalize);
+                handleWsRec(attrs.item(i), handleWs);
             }
         }
     }
@@ -227,15 +306,40 @@ public final class Nodes {
      * <p>"normalized" in this context means all whitespace characters
      * are replaced by space characters and consecutive whitespace
      * characaters are collapsed.</p>
+     *
+     * <p>Unlike {@link #xmlNormalize} this uses Unicode's idea of
+     * whitespace rather than the more restricted subset considered
+     * whitespace by XML.</p>
      */
     static String normalize(String s) {
+        return normalize(s, false);
+    }
+
+    /**
+     * Normalize a string with regard to XML whitespace.
+     *
+     * <p>"normalized" in this context means all XML whitespace
+     * characters are replaced by space characters and consecutive XML
+     * whitespace characters are collapsed.</p>
+     *
+     * <p>Unlike {@link #normalize} this uses XML's idea of whitespace
+     * rather than the more extensive set considered whitespace by
+     * Unicode.</p>
+     *
+     * @since XMLUnit 2.14.1
+     */
+    static String xmlNormalize(String s) {
+        return normalize(s, true);
+    }
+
+    private static String normalize(String s, boolean xmlWhitespaceOnly) {
         StringBuilder sb = new StringBuilder();
         boolean changed = false;
         boolean lastCharWasWS = false;
         final int len = s.length();
         for (int i = 0; i < len; i++) {
             char c = s.charAt(i);
-            if (Character.isWhitespace(c)) {
+            if (xmlWhitespaceOnly ? isXmlWhitespace(c) : Character.isWhitespace(c)) {
                 if (!lastCharWasWS) {
                     sb.append(SPACE);
                     changed |= c != SPACE;
