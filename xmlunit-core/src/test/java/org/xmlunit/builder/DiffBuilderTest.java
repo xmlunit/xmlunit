@@ -116,6 +116,38 @@ public class DiffBuilderTest {
     }
 
     @Test
+    public void normalizeWhitespaceAndNormalizeXmlWhitespaceWorkAsExpected() {
+        // prepare testData
+        String controlXml = "<a><b>Test Value</b></a>";
+        String testXml1 = "<a>\n <b>\n  Test\nValue\n </b>\n</a>";
+        String testXml2 = "<a>\n <b>\n  Test\u3000Value\n </b>\n</a>";
+
+        // run test
+        Diff plainDiff1 = DiffBuilder.compare(Input.fromString(controlXml).build())
+            .withTest(Input.fromString(testXml1).build())
+            .normalizeWhitespace()
+            .build();
+        Diff xmlDiff1 = DiffBuilder.compare(Input.fromString(controlXml).build())
+            .withTest(Input.fromString(testXml1).build())
+            .normalizeXmlWhitespace()
+            .build();
+        Diff plainDiff2 = DiffBuilder.compare(Input.fromString(controlXml).build())
+            .withTest(Input.fromString(testXml2).build())
+            .normalizeWhitespace()
+            .build();
+        Diff xmlDiff2 = DiffBuilder.compare(Input.fromString(controlXml).build())
+            .withTest(Input.fromString(testXml2).build())
+            .normalizeXmlWhitespace()
+            .build();
+
+        // validate result
+        Assert.assertFalse("XML similar " + plainDiff1.toString(), plainDiff1.hasDifferences());
+        Assert.assertFalse("XML similar " + xmlDiff1.toString(), xmlDiff1.hasDifferences());
+        Assert.assertFalse("XML similar " + plainDiff2.toString(), plainDiff2.hasDifferences());
+        Assert.assertTrue("XML similar " + xmlDiff2.toString(), xmlDiff2.hasDifferences());
+    }
+
+    @Test
     public void testDiff_withNormalizeAndIgnoreWhitespaces_shouldSucceed() {
         // prepare testData
         String controlXml = "<a><b>Test Value</b></a>";
