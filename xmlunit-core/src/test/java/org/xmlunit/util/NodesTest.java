@@ -201,12 +201,32 @@ public class NodesTest {
         };
     }
 
+    private Map.Entry<Document, Node> normalizeXmlWsSetup() {
+        final Document toTest = handleWsSetup();
+        final Node stripped = Nodes.normalizeXmlWhitespace(toTest);
+        return new Map.Entry<Document, Node>() {
+            public Document getKey() {
+                return toTest;
+            }
+            public Node getValue() {
+                return stripped;
+            }
+            public Node setValue(Node n) {
+                throw new UnsupportedOperationException();
+            }
+        };
+    }
+
     @Test public void stripWhitespaceWorks() {
         handleWsWorks(stripWsSetup(), "trim\tme");
     }
 
     @Test public void normalizeWhitespaceWorks() {
         handleWsWorks(normalizeWsSetup(), "trim me");
+    }
+
+    @Test public void normalizeXmlWhitespaceWorks() {
+        handleWsWorks(normalizeXmlWsSetup(), "trim me");
     }
 
     private void handleWsWorks(Map.Entry<Document, Node> s,
@@ -253,6 +273,10 @@ public class NodesTest {
 
     @Test public void normalizeWhitespaceDoesntAlterOriginal() {
         handleWsDoesntAlterOriginal(normalizeWsSetup());
+    }
+
+    @Test public void normalizeXmlWhitespaceDoesntAlterOriginal() {
+        handleWsDoesntAlterOriginal(normalizeXmlWsSetup());
     }
 
     private void handleWsDoesntAlterOriginal(Map.Entry<Document, Node> s) {
@@ -310,6 +334,44 @@ public class NodesTest {
         assertSame("foo bar", Nodes.normalize("foo bar"));
         assertEquals("foo bar", Nodes.normalize("foo\nbar"));
         assertEquals("foo bar", Nodes.normalize("foo  \r\n\t bar"));
+    }
+
+    @Test public void normalizeUsesUnicodeWhitespace() {
+        assertEquals("foo bar", Nodes.normalize("foo\u3000bar"));
+        assertEquals("foo bar", Nodes.normalize("foo\u2028bar"));
+        assertEquals("foo bar", Nodes.normalize("foo\u3000  bar"));
+        // U+00A0 is not matched by Character#isWhitespace
+        assertSame("foo\u00a0bar", Nodes.normalize("foo\u00a0bar"));
+    }
+
+    @Test public void xmlNormalize() {
+        assertSame("foo", Nodes.xmlNormalize("foo"));
+        assertSame("foo bar", Nodes.xmlNormalize("foo bar"));
+        assertEquals("foo bar", Nodes.xmlNormalize("foo\nbar"));
+        assertEquals("foo bar", Nodes.xmlNormalize("foo  \r\n\t bar"));
+    }
+
+    @Test public void xmlNormalizeLeavesNonXmlWhitespaceAlone() {
+        assertSame("foo\u3000bar", Nodes.xmlNormalize("foo\u3000bar"));
+        assertSame("foo\u2028bar", Nodes.xmlNormalize("foo\u2028bar"));
+        assertEquals("foo\u3000 bar", Nodes.xmlNormalize("foo\u3000  bar"));
+    }
+
+    @Test public void xmlTrim() {
+        assertSame("foo", Nodes.xmlTrim("foo"));
+        assertEquals("foo", Nodes.xmlTrim(" \r\n\tfoo\t\n\r "));
+        assertSame("\u3000foo\u3000", Nodes.xmlTrim("\u3000foo\u3000"));
+        assertEquals("\u3000foo\u3000", Nodes.xmlTrim(" \u3000foo\u3000 "));
+    }
+
+    @Test public void normalizeXmlWhitespaceLeavesNonXmlWhitespaceAlone() {
+        Document toTest = Convert.toDocument(Input.fromString(
+                "<root><child attr='\u3000a\u3000\u3000b\u3000'>c\u3000d</child></root>")
+                                             .build());
+        Node normalized = Nodes.normalizeXmlWhitespace(toTest);
+        Element child = (Element) normalized.getFirstChild().getFirstChild();
+        assertEquals("c\u3000d", child.getFirstChild().getNodeValue());
+        assertEquals("\u3000a\u3000\u3000b\u3000", child.getAttribute("attr"));
     }
 
     @Test

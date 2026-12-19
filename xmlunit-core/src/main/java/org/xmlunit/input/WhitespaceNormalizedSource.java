@@ -26,6 +26,16 @@ import org.xmlunit.util.Nodes;
  * <p>"normalized" in this context means all whitespace characters
  * are replaced by space characters and consecutive whitespace
  * characters are collapsed.</p>
+ *
+ * <p>Whitespace is determined by {@link Character#isWhitespace}, i.e.
+ * this uses Unicode's idea of whitespace rather than the more
+ * restricted subset considered whitespace by XML. Characters like
+ * U+2028 or U+3000 are replaced by spaces and collapsed even though
+ * they are ordinary characters as far as XML's S production is
+ * concerned, so two sources whose text or attribute values only differ
+ * in such a character compare as identical. Use {@link
+ * XmlWhitespaceNormalizedSource} if you want XML's definition to be
+ * used.</p>
  */
 public class WhitespaceNormalizedSource extends DOMSource {
 

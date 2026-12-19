@@ -60,6 +60,13 @@
   feature reliably.
   PR [#364](https://github.com/xmlunit/xmlunit/pull/364) inspired by PR [#345](https://github.com/xmlunit/xmlunit/pull/345) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter
 
+* added `Nodes.normalizeXmlWhitespace` and `XmlWhitespaceNormalizedSource`, variants of `Nodes.normalizeWhitespace`
+  and `WhitespaceNormalizedSource` that use XML's definition of whitespace - space, tab, carriage return and line feed -
+  rather than `Character.isWhitespace`. The existing methods replace characters like U+2028 or U+3000 with a space and
+  collapse them as well, so two documents whose text or attribute values only differ in such a character are seen as
+  identical. They are unchanged, this is now documented as part of their contract.
+  PR [#365](https://github.com/xmlunit/xmlunit/pull/365) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.
