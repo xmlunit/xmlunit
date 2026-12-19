@@ -32,6 +32,7 @@ import org.xmlunit.input.CommentLessSource;
 import org.xmlunit.input.ElementContentWhitespaceStrippedSource;
 import org.xmlunit.input.WhitespaceNormalizedSource;
 import org.xmlunit.input.WhitespaceStrippedSource;
+import org.xmlunit.input.XmlWhitespaceNormalizedSource;
 import org.xmlunit.util.Predicate;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -96,6 +97,8 @@ public class DiffBuilder implements DifferenceEngineConfigurer<DiffBuilder> {
 
     private boolean normalizeWhitespace;
 
+    private boolean normalizeXmlWhitespace;
+
     private boolean ignoreECW;
 
     private boolean ignoreComments;
@@ -159,10 +162,28 @@ public class DiffBuilder implements DifferenceEngineConfigurer<DiffBuilder> {
      * "normalized" in this context means all whitespace characters are replaced by space characters and consecutive
      * whitespace characters are collapsed.
      * </p>
+     * <p>Unlike {@link #normalizeXmlWhitespace} this uses Unicode's idea of whitespace rather than the more restricted
+     * subset considered whitespace by XML.</p>
      * @return this
      */
     public DiffBuilder normalizeWhitespace() {
         normalizeWhitespace = true;
+        return this;
+    }
+
+    /**
+     * Normalize Text-Elements by removing all empty text nodes and normalizing the non-empty ones.
+     * <p>
+     * "normalized" in this context means all XML whitespace characters are replaced by space characters and consecutive
+     * whitespace characters are collapsed.
+     * </p>
+     * <p>Unlike {@link #normalizeWhitespace} this uses XML's idea of whitespace rather than the more extensive
+     * set considered whitespace by Unicode.</p>
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public DiffBuilder normalizeXmlWhitespace() {
+        normalizeXmlWhitespace = true;
         return this;
     }
 
@@ -462,6 +483,11 @@ public class DiffBuilder implements DifferenceEngineConfigurer<DiffBuilder> {
             newSource = documentBuilderFactory != null
                 ? new WhitespaceNormalizedSource(newSource, documentBuilderFactory)
                 : new WhitespaceNormalizedSource(newSource);
+        }
+        if (normalizeXmlWhitespace) {
+            newSource = documentBuilderFactory != null
+                ? new XmlWhitespaceNormalizedSource(newSource, documentBuilderFactory)
+                : new XmlWhitespaceNormalizedSource(newSource);
         }
         if (ignoreComments) {
             newSource = ignoreCommentVersion == null

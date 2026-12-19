@@ -67,6 +67,10 @@
   identical. They are unchanged, this is now documented as part of their contract.
   PR [#365](https://github.com/xmlunit/xmlunit/pull/365) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+  also added `normalizeXmlWhitespace` convenience methods to `DiffBuilder`, `CompareMatcher` and both `CompareAssert`
+  classes.
+  PR [#366](https://github.com/xmlunit/xmlunit/pull/366)
+
 ## XMLUnit for Java 2.14.0 - /Released 2026-09-18/
 
 * marked jakarta.xml.bind-api as optional in xmlunit-core.

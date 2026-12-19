@@ -170,6 +170,17 @@ public final class CompareMatcher extends BaseMatcher<Object>
     }
 
     /**
+     * @see DiffBuilder#normalizeXmlWhitespace()
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public CompareMatcher normalizeXmlWhitespace() {
+        formatXml = true;
+        diffBuilder.normalizeXmlWhitespace();
+        return this;
+    }
+
+    /**
      * @see DiffBuilder#ignoreComments()
      * @return this
      */

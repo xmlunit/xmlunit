@@ -176,6 +176,44 @@ public class CompareMatcherTest {
     }
 
     @Test
+    public void testIsIdenticalTo_withNormalizeWhitespace_andUnicode_shouldSucceed() {
+
+        // run test:
+        assertThat("<a>\n  <b>\n  Test\n \u3000Node\n  </b>\n</a>", isIdenticalTo("<a><b>Test Node</b></a>")
+            .normalizeWhitespace());
+    }
+
+    @Test
+    public void testIsIdenticalTo_withNormalizeXmlWhitespace_shouldSucceed() {
+
+        // run test:
+        assertThat("<a>\n  <b>\n  Test\n  Node\n  </b>\n</a>", isIdenticalTo("<a><b>Test Node</b></a>")
+            .normalizeXmlWhitespace());
+    }
+
+    @Test
+    public void testIsIdenticalTo_withNormalizeXmlWhitespace_shouldFail() {
+
+        expect(AssertionError.class);
+        expectMessage("Expected text value 'TestNode' but was 'Test Node'");
+
+        // run test:
+        assertThat("<a>\n  <b>\n  Test\n  Node\n  </b>\n</a>", isIdenticalTo("<a><b>TestNode</b></a>")
+            .normalizeXmlWhitespace());
+    }
+
+    @Test
+    public void testIsIdenticalTo_withNormalizeXmlWhitespace_andUnicode_shouldFail() {
+
+        expect(AssertionError.class);
+        expectMessage("Expected text value 'Test Node' but was 'Test \u3000Node'");
+
+        // run test:
+        assertThat("<a>\n  <b>\n  Test\n \u3000Node\n  </b>\n</a>", isIdenticalTo("<a><b>Test Node</b></a>")
+            .normalizeXmlWhitespace());
+    }
+
+    @Test
     public void testIsSimilarTo_withSwappedElements_shouldSucceed() {
         // run test:
         assertThat("<a><c/><b/></a>", isSimilarTo("<a><b/><c/></a>")
@@ -248,7 +286,7 @@ public class CompareMatcherTest {
         } catch (AssertionError e) {
             assertThat(e.getMessage(), containsString("Expected text value 'ABC' but was 'XYZ'"));
         }
-        
+
         // validate result
         assertThat(comparisonListener.differents, is(1));
         assertThat(comparisonListener.similars, is(1));
@@ -268,7 +306,7 @@ public class CompareMatcherTest {
         } catch (AssertionError e) {
             assertThat(e.getMessage(), containsString("Expected text value 'ABC' but was 'XYZ'"));
         }
-        
+
         // validate result
         assertThat(comparisonListener.differents, is(1));
         assertThat(comparisonListener.similars, is(1));
@@ -277,7 +315,7 @@ public class CompareMatcherTest {
 
     @Test
     public void testCompareMatcherWrapper_shouldWriteFailedTestInput() {
-        
+
         final String control = "<a><b attr=\"abc\"></b></a>";
         final String test = "<a><b attr=\"xyz\"></b></a>";
 
@@ -289,7 +327,7 @@ public class CompareMatcherTest {
         } catch (AssertionError e) {
             assertThat(e.getMessage(), containsString("Expected attribute value 'abc' but was 'xyz'"));
         }
-        
+
         // validate that the written File contains the right data:
         assertThat(new File(getTestResultFolder(), fileName), isSimilarTo(test));
     }
@@ -476,7 +514,7 @@ public class CompareMatcherTest {
      * <p>
      * This example will write the Test-Input into the Files System.<br>
      * This could be useful for manual reviews or as template for a control-File.
-     * 
+     *
      */
     private static class TestCompareMatcherWrapper extends BaseMatcher<Object> {
         private final CompareMatcher compareMatcher;
@@ -540,7 +578,7 @@ public class CompareMatcherTest {
         public void describeMismatch(Object item, Description description) {
             compareMatcher.describeMismatch(item, description);
         }
-        
+
     }
 
     private static File getTestResultFolder() {

@@ -260,6 +260,56 @@ public class CompareAssertAreIdenticalTest {
     }
 
     @Test
+    public void testAreIdentical_withNormalizeWhitespace_andUnicode_shouldPass() {
+
+        String testXml = String.format("<a>%n  <b>%n  Test%n \u3000Node%n  </b>%n</a>");
+        String controlXml = "<a><b>Test Node</b></a>";
+
+        assertThat(testXml).and(controlXml)
+                .normalizeWhitespace()
+                .areIdentical();
+    }
+
+    @Test
+    public void testAreIdentical_withNormalizeXmlWhitespace_shouldPass() {
+
+        String testXml = String.format("<a>%n  <b>%n  Test%n  Node%n  </b>%n</a>");
+        String controlXml = "<a><b>Test Node</b></a>";
+
+        assertThat(testXml).and(controlXml)
+                .normalizeXmlWhitespace()
+                .areIdentical();
+    }
+
+    @Test
+    public void testAreIdentical_withNormalizeXmlWhitespace_shouldFail() {
+
+        thrown.expectAssertionError("Expecting:%n <control instance> and <test instance> to be identical");
+        thrown.expectAssertionError("Expected text value 'TestNode' but was 'Test Node'");
+
+        String testXml = String.format("<a>%n  <b>%n  Test%n  Node%n  </b>%n</a>");
+        String controlXml = "<a><b>TestNode</b></a>";
+
+        assertThat(testXml).and(controlXml)
+                .normalizeXmlWhitespace()
+                .areIdentical();
+    }
+
+    @Test
+    public void testAreIdentical_withNormalizeXmlWhitespace_andUnicode_shouldFail() {
+
+        thrown.expectAssertionError("Expecting:%n <control instance> and <test instance> to be identical");
+        thrown.expectAssertionError("Expected text value 'Test Node' but was 'Test \u3000Node'");
+
+        String testXml = String.format("<a>%n  <b>%n  Test%n \u3000Node%n  </b>%n</a>");
+        String controlXml = "<a><b>Test Node</b></a>";
+
+        assertThat(testXml).and(controlXml)
+                .normalizeXmlWhitespace()
+                .areIdentical();
+    }
+
+    @Test
     public void testAreIdentical_withInvalidTestXml_shouldFailed() {
 
         thrown.expectAssertionErrorPattern(".*Expecting code not to raise a throwable but caught.*Caught exception during comparison.*");

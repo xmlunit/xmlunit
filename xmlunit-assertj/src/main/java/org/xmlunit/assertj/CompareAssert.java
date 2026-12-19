@@ -235,6 +235,19 @@ public class CompareAssert extends CustomAbstractAssert<CompareAssert, Object> i
     }
 
     /**
+     * Normalize Text-Elements by removing all empty text nodes and normalizing the non-empty ones.
+     *
+     * @see DiffBuilder#normalizeWhitespace()
+     * @return this
+     * @since XMLUnit 2.14.1
+     */
+    public CompareAssert normalizeXmlWhitespace() {
+        formatXml = true;
+        diffBuilder.normalizeXmlWhitespace();
+        return this;
+    }
+
+    /**
      * Ignore element content whitespace by removing all text nodes solely consisting of whitespace.
      *
      * @see DiffBuilder#ignoreElementContentWhitespace()
