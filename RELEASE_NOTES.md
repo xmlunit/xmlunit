@@ -1,6 +1,6 @@
 # Release Notes
 
-## XMLUnit for Java 2.14.1 - /not released, yet/
+## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
 

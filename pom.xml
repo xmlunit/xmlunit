@@ -18,7 +18,7 @@
   <groupId>org.xmlunit</groupId>
   <artifactId>xmlunit-parent</artifactId>
   <packaging>pom</packaging>
-  <version>2.14.1-SNAPSHOT</version>
+  <version>2.14.1</version>
   <name>org.xmlunit:xmlunit-parent</name>
   <description>Parent POM for all artifacts of XMLUnit</description>
   <url>https://www.xmlunit.org/</url>
@@ -31,7 +31,7 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
     <!-- enable reproducible builds -->
-    <project.build.outputTimestamp>2026-09-19T16:44:00Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-19T11:49:53Z</project.build.outputTimestamp>
 
     <!-- location of any manifest file used by maven-jar-plugin -->
     <manifestfile>${project.build.directory}/osgi/MANIFEST.MF</manifestfile>
