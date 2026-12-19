@@ -1,5 +1,7 @@
 # Release Notes
 
+## XMLUnit for Java 2.14.2 - /not released, yet/
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
@@ -58,7 +60,7 @@
   promised. Now this is fixed but it may still not work for all implementations - Java's default transformer
   implementation ignored the setting prior to Java 24 - and you may be required to use `SecureProcessing` to disable the
   feature reliably.
-  PR [#364](https://github.com/xmlunit/xmlunit/pull/364) inspired by PR [#345](https://github.com/xmlunit/xmlunit/pull/345) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter
+  PR [#364](https://github.com/xmlunit/xmlunit/pull/364) inspired by PR [#345](https://github.com/xmlunit/xmlunit/pull/345) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 * added `Nodes.normalizeXmlWhitespace` and `XmlWhitespaceNormalizedSource`, variants of `Nodes.normalizeWhitespace`
   and `WhitespaceNormalizedSource` that use XML's definition of whitespace - space, tab, carriage return and line feed -
