@@ -49,6 +49,16 @@ import org.xmlunit.util.Nodes;
  * in {@code (} and {@code )} and separated by {@code ,} - whitespace
  * is significant, arguments are not quoted.</p>
  *
+ * <p>Because of that, an argument can't contain the separator, and
+ * the argument list starts at the last opening delimiter of the
+ * placeholder, so an argument can't contain {@code (} either. For
+ * example, the regular expression in {@code
+ * ${xmlunit.matchesRegex(^x{3,4}$)}} is split at the comma and the
+ * placeholder fails. If your arguments need these characters, pick
+ * other delimiters with the {@link #PlaceholderDifferenceEvaluator(String,
+ * String, String, String, String)} constructor, for example {@code ::}
+ * for both argument delimiters and {@code ;} for the separator.</p>
+ *
  * <p>To use custom delimiters (in regular expression), create
  * instance with the {@link #PlaceholderDifferenceEvaluator(String,
  * String)} or {@link #PlaceholderDifferenceEvaluator(String, String,
