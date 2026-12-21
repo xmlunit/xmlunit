@@ -302,6 +302,52 @@ public class PlaceholderDifferenceEvaluatorTest {
     }
 
     @Test
+    public void missingAttributeWithNamespaceDeclarationOnTestElementOnly() throws Exception {
+        String control = "<elem1 attr='${xmlunit.ignore}'/>";
+        String test = "<elem1 xmlns:p='urn:p'/>";
+        Diff diff = DiffBuilder.compare(control).withTest(test)
+                .withDifferenceEvaluator(new PlaceholderDifferenceEvaluator()).build();
+
+        assertFalse(diff.hasDifferences());
+    }
+
+    @Test
+    public void missingAttributeWithSchemaInstanceAttributeOnTestElementOnly() throws Exception {
+        String control = "<elem1 attr='${xmlunit.ignore}'/>";
+        String test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+            + " xsi:noNamespaceSchemaLocation='elem1.xsd'/>";
+        Diff diff = PlaceholderSupport
+                .withPlaceholderSupportChainedAfter(DiffBuilder.compare(control).withTest(test),
+                                                    DifferenceEvaluators.Default)
+                .checkForSimilar().build();
+
+        assertFalse(diff.hasDifferences());
+    }
+
+    @Test
+    public void missingXsiTypeWithoutPlaceholderIsReportedAsDifference() throws Exception {
+        String control = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:type='foo'/>";
+        String test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/>";
+        Diff diff = DiffBuilder.compare(control).withTest(test)
+                .withDifferenceEvaluator(new PlaceholderDifferenceEvaluator()).build();
+
+        assertTrue(diff.hasDifferences());
+        assertEquals(ComparisonType.ATTR_NAME_LOOKUP,
+                     diff.getDifferences().iterator().next().getComparison().getType());
+    }
+
+    @Test
+    public void hasIgnorePlaceholder_XsiType_Equal_MissingActualAttribute() throws Exception {
+        String control = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+            + " xsi:type='${xmlunit.ignore}'/>";
+        String test = "<elem1 xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/>";
+        Diff diff = DiffBuilder.compare(control).withTest(test)
+                .withDifferenceEvaluator(new PlaceholderDifferenceEvaluator()).build();
+
+        assertFalse(diff.hasDifferences());
+    }
+
+    @Test
     public void hasIgnorePlaceholder_Attribute_Exception_ExclusivelyOccupy() throws Exception {
         String control = "<elem1 attr='${xmlunit.ignore}abc'/>";
         String test = "<elem1 attr='abc'/>";
