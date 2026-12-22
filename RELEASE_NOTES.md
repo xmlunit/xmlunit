@@ -2,6 +2,9 @@
 
 ## XMLUnit for Java 2.14.2 - /not released, yet/
 
+* `isValidAgainst` of the AssertJ modules used the messages of the validation problems as format strings, so a `%`
+  sign in a message usually made it throw an `IllegalFormatException` instead of failing with an `AssertionError`.
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now

@@ -16,8 +16,6 @@ package org.xmlunit.assertj3.error;
 import org.assertj.core.error.BasicErrorMessageFactory;
 import org.xmlunit.validation.ValidationProblem;
 
-import static java.lang.String.format;
-
 /**
  * @since XMLUnit 2.8.1
  */
@@ -46,12 +44,10 @@ public class ShouldBeValid extends BasicErrorMessageFactory {
 
             builder.append(" type=").append(problem.getType()).append(';');
             builder.append(" message=").append(problem.getMessage());
-            builder.append("%n");
+            builder.append(System.lineSeparator());
         }
 
-        String problemsStr = format(builder.toString());
-
-        return new ShouldBeValid(systemId1, problemsStr);
+        return new ShouldBeValid(systemId1, builder.toString());
     }
 
 
