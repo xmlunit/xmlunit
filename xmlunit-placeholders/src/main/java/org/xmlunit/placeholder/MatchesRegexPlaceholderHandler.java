@@ -25,6 +25,11 @@ import static org.xmlunit.diff.ComparisonResult.EQUAL;
 /**
  * Handler for the {@code matchesRegex()} placeholder keyword.
  *
+ * <p>The regular expression is an argument of the placeholder, so with
+ * the default delimiters it can't contain a comma or an opening
+ * parenthesis. See {@link PlaceholderDifferenceEvaluator} for how to
+ * choose other delimiters.</p>
+ *
  * @since 2.7.0
  */
 public class MatchesRegexPlaceholderHandler implements PlaceholderHandler {
