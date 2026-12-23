@@ -21,12 +21,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import org.w3c.dom.Attr;
 import org.w3c.dom.Node;
 import org.xmlunit.diff.Comparison;
 import org.xmlunit.diff.ComparisonResult;
 import org.xmlunit.diff.ComparisonType;
 import org.xmlunit.diff.DifferenceEvaluator;
 import org.xmlunit.util.Nodes;
+import org.xmlunit.util.Predicate;
 
 /**
  * This class is used to add placeholder feature to XML comparison.
@@ -102,6 +104,29 @@ public class PlaceholderDifferenceEvaluator implements DifferenceEvaluator {
         }
         KNOWN_HANDLERS = Collections.unmodifiableMap(m);
     }
+
+    /**
+     * The attributes DOMDifferenceEngine counts in an
+     * ELEMENT_NUM_ATTRIBUTES comparison - namespace declarations and
+     * the three schema instance attributes are compared separately
+     * and are not part of the count.
+     */
+    private static final Predicate<Attr> COUNTED_ATTRIBUTE = new Predicate<Attr>() {
+        @Override
+        public boolean test(Attr a) {
+            final String ns = a.getNamespaceURI();
+            if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(ns)) {
+                return false;
+            }
+            if (!XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI.equals(ns)) {
+                return true;
+            }
+            final String localName = a.getLocalName();
+            return !"schemaLocation".equals(localName)
+                && !"noNamespaceSchemaLocation".equals(localName)
+                && !"type".equals(localName);
+        }
+    };
 
     private final Pattern placeholderRegex;
     private final Pattern argsRegex;
@@ -294,15 +319,21 @@ public class PlaceholderDifferenceEvaluator implements DifferenceEvaluator {
         if (comparison.getType() == ComparisonType.ELEMENT_NUM_ATTRIBUTES) {
             return evaluateAttributeListLengthConsideringPlaceholders(comparison, outcome);
         }
-        String controlAttrValue = Nodes.getAttributes(comparison.getControlDetails().getTarget())
-            .get((QName) comparison.getControlDetails().getValue());
+        final Node controlTarget = comparison.getControlDetails().getTarget();
+        // compareXsiType reports the attribute itself as the target,
+        // the remaining attributes are reported via their element
+        final String controlAttrValue = controlTarget instanceof Attr
+            ? ((Attr) controlTarget).getValue()
+            : Nodes.getAttributes(controlTarget).get((QName) comparison.getControlDetails().getValue());
         return evaluateConsideringPlaceholders(controlAttrValue, null, outcome);
     }
 
     private ComparisonResult evaluateAttributeListLengthConsideringPlaceholders(Comparison comparison,
         ComparisonResult outcome) {
-        Map<QName, String> controlAttrs = Nodes.getAttributes(comparison.getControlDetails().getTarget());
-        Map<QName, String> testAttrs = Nodes.getAttributes(comparison.getTestDetails().getTarget());
+        Map<QName, String> controlAttrs = Nodes.getAttributes(comparison.getControlDetails().getTarget(),
+            COUNTED_ATTRIBUTE);
+        Map<QName, String> testAttrs = Nodes.getAttributes(comparison.getTestDetails().getTarget(),
+            COUNTED_ATTRIBUTE);
 
         int cAttrsMatched = 0;
         for (Map.Entry<QName, String> cAttr : controlAttrs.entrySet()) {

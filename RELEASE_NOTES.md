@@ -2,6 +2,18 @@
 
 ## XMLUnit for Java 2.14.2 - /not released, yet/
 
+* `PlaceholderDifferenceEvaluator` now reads the value of a missing `xsi:type` attribute from the attribute itself.
+  The `ATTR_NAME_LOOKUP` comparison for `xsi:type` reports the attribute as its target, not the element, so looking
+  the attribute up among the target's own attributes yielded `null` and the comparison failed with a
+  `NullPointerException` whenever the control document carried an `xsi:type` the test document did not.
+  `${xmlunit.ignore}` in an `xsi:type` value now suppresses the difference like it does for any other attribute.
+
+* `PlaceholderDifferenceEvaluator` no longer counts namespace declarations or the `xsi:schemaLocation`,
+  `xsi:noNamespaceSchemaLocation` and `xsi:type` attributes when deciding whether a placeholder covers an
+  `ELEMENT_NUM_ATTRIBUTES` difference. `DOMDifferenceEngine` leaves them out of the count, so a namespace declaration
+  present on only one of the two elements made the evaluator see an unmatched attribute and report a difference the
+  placeholder was meant to suppress.
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
