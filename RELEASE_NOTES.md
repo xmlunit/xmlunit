@@ -7,12 +7,14 @@
   the attribute up among the target's own attributes yielded `null` and the comparison failed with a
   `NullPointerException` whenever the control document carried an `xsi:type` the test document did not.
   `${xmlunit.ignore}` in an `xsi:type` value now suppresses the difference like it does for any other attribute.
+  PR [xmlunit/#369](https://github.com/xmlunit/xmlunit/pull/369) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 * `PlaceholderDifferenceEvaluator` no longer counts namespace declarations or the `xsi:schemaLocation`,
   `xsi:noNamespaceSchemaLocation` and `xsi:type` attributes when deciding whether a placeholder covers an
   `ELEMENT_NUM_ATTRIBUTES` difference. `DOMDifferenceEngine` leaves them out of the count, so a namespace declaration
   present on only one of the two elements made the evaluator see an unmatched attribute and report a difference the
   placeholder was meant to suppress.
+  PR [xmlunit/#369](https://github.com/xmlunit/xmlunit/pull/369) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
