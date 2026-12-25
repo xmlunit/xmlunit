@@ -97,6 +97,22 @@ public class DocumentBuilderFactoryConfigurer {
 
     /**
      * The default instance.
+     *
+     * <p>Tries to set the features <code>http://xerces.apache.org/xerces2-j/features.html#disallow-doctype-decl"</code>
+     * and <code>http://apache.org/xml/features/disallow-doctype-decl</code>. Will silently fail to disable DTD parsing
+     * if the {@code DocumentBuilderFactory} doesn't support either.</p>
+     *
+     * <p>Tries to set the features
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-general-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-general-entities</code>
+     * <code>http://xml.org/sax/features/external-general-entities</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-dtd-grammar</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-external-dtd</code>,
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-parameter-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-parameter-entities</code>, and
+     * <code>http://xml.org/sax/features/external-parameter-entities</code> . Will silently fail to disable DTD loading
+     * if the {@code DocumentBuilderFactory} doesn't support either.</p>
+     *
      */
     public static final DocumentBuilderFactoryConfigurer Default = builder()
         .withDTDParsingDisabled()
@@ -107,6 +123,17 @@ public class DocumentBuilderFactoryConfigurer {
 
     /**
      * A relaxed instance that allows DTD parsing but prohibits loading of external entities.
+     *
+     * <p>Tries to set the features
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-general-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-general-entities</code>
+     * <code>http://xml.org/sax/features/external-general-entities</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-dtd-grammar</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-external-dtd</code>,
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-parameter-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-parameter-entities</code>, and
+     * <code>http://xml.org/sax/features/external-parameter-entities</code> . Will silently fail to disable DTD loading
+     * if the {@code DocumentBuilderFactory} doesn't support either.</p>
      *
      * @since XMLUnit 2.12.0
      */
@@ -123,6 +150,17 @@ public class DocumentBuilderFactoryConfigurer {
      * replacement text is not part of the comparison at all - two documents whose entity declarations expand to
      * different text are seen as identical. Use this instance when the replacement text is content that should be
      * compared.</p>
+     *
+     * <p>Tries to set the features
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-general-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-general-entities</code>
+     * <code>http://xml.org/sax/features/external-general-entities</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-dtd-grammar</code>,
+     * <code>http://apache.org/xml/features/nonvalidating/load-external-dtd</code>,
+     * <code>http://xerces.apache.org/xerces-j/features.html#external-parameter-entities</code>,
+     * <code>http://xerces.apache.org/xerces2-j/features.html#external-parameter-entities</code>, and
+     * <code>http://xml.org/sax/features/external-parameter-entities</code> . Will silently fail to disable DTD loading
+     * if the {@code DocumentBuilderFactory} doesn't support either.</p>
      *
      * <p>No external entity is loaded as DTD loading is still disabled.</p>
      *
@@ -220,6 +258,18 @@ public class DocumentBuilderFactoryConfigurer {
 
         /**
          * Configures the factory to not load any external DTDs.
+         *
+         * <p>Tries to set the features
+         * <code>http://xerces.apache.org/xerces-j/features.html#external-general-entities</code>,
+         * <code>http://xerces.apache.org/xerces2-j/features.html#external-general-entities</code>
+         * <code>http://xml.org/sax/features/external-general-entities</code>,
+         * <code>http://apache.org/xml/features/nonvalidating/load-dtd-grammar</code>,
+         * <code>http://apache.org/xml/features/nonvalidating/load-external-dtd</code>,
+         * <code>http://xerces.apache.org/xerces-j/features.html#external-parameter-entities</code>,
+         * <code>http://xerces.apache.org/xerces2-j/features.html#external-parameter-entities</code>, and
+         * <code>http://xml.org/sax/features/external-parameter-entities</code> . Will silently fail to disable DTD
+         * loading if the {@code DocumentBuilderFactory} doesn't support either.</p>
+         *
          * @return this
          */
         public Builder withDTDLoadingDisabled() {
@@ -236,6 +286,12 @@ public class DocumentBuilderFactoryConfigurer {
 
         /**
          * Configures the factory to not parse any DTDs.
+         *
+         * <p>Tries to set the features
+         * <code>http://xerces.apache.org/xerces2-j/features.html#disallow-doctype-decl</code> and
+         * <code>http://apache.org/xml/features/disallow-doctype-decl</code>. Will silently fail to disable DTD parsing
+         * if the {@code DocumentBuilderFactory} doesn't support either.</p>
+         *
          * @return this
          */
         public Builder withDTDParsingDisabled() {

@@ -98,6 +98,13 @@ public class ParsingValidator extends Validator {
      * still resolved through the internal entity resolver, so DTD and
      * schema validation keep working.</p>
      *
+     * <p>Tries to set the properties <code>http://xml.org/sax/features/external-general-entities</code>, and
+     * <code>http://xml.org/sax/features/external-parameter-entities</code>. Will silently fail to disable external
+     * entity access if the {@code SAXParserFactory} doesn't support either.</p>
+     *
+     * <p>Tries to set the properties <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will silently
+     * fail to disable external DTD access if the {@code SAXParser} doesn't support it.</p>
+     *
      * @since XMLUnit 2.12.1
      * @param disable whether to disable external entities
      */

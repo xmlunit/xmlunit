@@ -90,6 +90,9 @@ public class JAXPValidator extends Validator {
      * untouched so {@code xs:import} and {@code xsi:schemaLocation}
      * keep working.</p>
      *
+     * <p>Tries to set the property <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will silently
+     * fail to disable external DTD access if the {@code SchemaFactory} doesn't support it.</p>
+     *
      * @since XMLUnit 2.12.1
      * @param disable whether to forbid external DTD access
      */
