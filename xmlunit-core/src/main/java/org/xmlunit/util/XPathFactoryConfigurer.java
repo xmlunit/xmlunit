@@ -91,7 +91,11 @@ public class XPathFactoryConfigurer {
     /**
      * The default instance which disables extension functions.
      *
-     * <p>In order to disable extension functions XPathFactory#setProperty needs to exists which requires Java18 or
+     * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+     * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to
+     * disable extension functions if the {@code XPathFactory} doesn't support either.</p>
+     *
+     * <p>In order to disable extension functions XPathFactory#setFeature needs to exists which requires Java18 or
      * newer. {@link #SecureProcessing} should be available on any JDK.</p>
      *
      * <p>Depending on your implementation a {@link XPathFactory} configured by this may not disable extension functions
@@ -103,6 +107,9 @@ public class XPathFactoryConfigurer {
 
     /**
      * The instance which enables secure processing thus disables execution of extension functions.
+     *
+     * <p>Tries to set the feature <code>http://javax.xml.XMLConstants/feature/secure-processing</code>. Will silently
+     * fail to enable secure processing if the {@code XPathFactory} doesn't support it.</p>
      */
     public static final XPathFactoryConfigurer SecureProcessing = builder()
         .withSecureProcessingEnabled()
@@ -189,6 +196,11 @@ public class XPathFactoryConfigurer {
 
         /**
          * Configures the factory to not enable extension functions.
+         *
+         * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+         * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to
+         * disable extension functions if the {@code XPathFactory} doesn't support either.</p>
+         *
          * @return this
          */
         public Builder withExtensionFunctionsDisabled() {
@@ -198,6 +210,10 @@ public class XPathFactoryConfigurer {
         /**
          * Configures the factory to enable secure processing which disables all external access as well as execution of
          * extension functions.
+         *
+         * <p>Tries to set the feature <code>http://javax.xml.XMLConstants/feature/secure-processing</code>. Will
+         * silently fail to enable secure processing if the {@code XPathFactory} doesn't support it.</p>
+         *
          * @return this
          */
         public Builder withSecureProcessingEnabled() {
@@ -206,6 +222,11 @@ public class XPathFactoryConfigurer {
 
         /**
          * Configures the factory to enable or disable extension functions.
+         *
+         * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+         * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to
+         * configure extension functions if the {@code XPathFactory} doesn't support either.</p>
+         *
          * @param enabled whether to enable the feature
          * @return this
          *

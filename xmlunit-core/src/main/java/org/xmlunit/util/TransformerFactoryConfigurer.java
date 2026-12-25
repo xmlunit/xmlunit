@@ -92,6 +92,13 @@ public class TransformerFactoryConfigurer {
      * The default instance which disables DTD loading and extension functions but still
      * allows loading of external stylesheets.
      *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will
+     * silently fail to disable DTD loading if the {@code TransformerFactory} doesn't support it.</p>
+     *
+     * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+     * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to disable
+     * extension functions if the {@code TransformerFactory} doesn't support either.</p>
+     *
      * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
      * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
      */
@@ -104,6 +111,9 @@ public class TransformerFactoryConfigurer {
      * The instance which enables secure processing thus disables all external access as well as execution of extension
      * functions.
      *
+     * <p>Tries to set the feature <code>http://javax.xml.XMLConstants/feature/secure-processing</code>. Will silently
+     * fail to enable secure processing if the {@code TransformerFactory} doesn't support it.</p>
+     *
      * @since XMLUnit 2.10.0
      */
     public static final TransformerFactoryConfigurer SecureProcessing = builder()
@@ -113,6 +123,17 @@ public class TransformerFactoryConfigurer {
     /**
      * The instance which disables DTD loading as well as loading of
      * external stylesheets or extension functions.
+     *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will
+     * silently fail to disable DTD loading if the {@code TransformerFactory} doesn't support it.</p>
+     *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalStylesheet</code>. Will
+     * silently fail to disable external stylesheet loading if the {@code TransformerFactory} doesn't support
+     * it.</p>
+     *
+     * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+     * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to disable
+     * extension functions if the {@code TransformerFactory} doesn't support either.</p>
      *
      * <p>Depending on your implementation a {@link TransformerFactory} configured by this may not disable extension
      * functions and you may be forced to enable {@link #SecureProcessing} instead.</p>
@@ -127,6 +148,13 @@ public class TransformerFactoryConfigurer {
      * The instance which disables DTD loading but still
      * allows loading of external stylesheets and extension functions.
      *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will
+     * silently fail to disable DTD loading if the {@code TransformerFactory} doesn't support it.</p>
+     *
+     * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+     * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to enable
+     * extension functions if the {@code TransformerFactory} doesn't support either.</p>
+     *
      * @since XMLUnit 2.10.0
      */
     public static final TransformerFactoryConfigurer NoDtdButExtensionFunctions = builder()
@@ -138,6 +166,16 @@ public class TransformerFactoryConfigurer {
     /**
      * The instance which disables DTD loading as well as loading of
      * external stylesheets but allows extension functions.
+     *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will
+     * silently fail to disable DTD loading if the {@code TransformerFactory} doesn't support it.</p>
+     *
+     * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalStylesheet</code>. Will
+     * silently fail to disable external stylesheet loading if the {@code TransformerFactory} doesn't support it.</p>
+     *
+     * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+     * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to enable
+     * extension functions if the {@code TransformerFactory} doesn't support either.</p>
      *
      * @since XMLUnit 2.10.0
      */
@@ -221,6 +259,10 @@ public class TransformerFactoryConfigurer {
 
         /**
          * Configures the factory to not load any external DTDs.
+         *
+         * <p>Tries to set the attribute <code>http://javax.xml.XMLConstants/property/accessExternalDTD</code>. Will
+         * silently fail to disable DTD loading if the {@code TransformerFactory} doesn't support it.</p>
+         *
          * @return this
          */
         public Builder withDTDLoadingDisabled() {
@@ -230,6 +272,11 @@ public class TransformerFactoryConfigurer {
 
         /**
          * Configures the factory to not parse any DTDs.
+         *
+         * <p>Tries to set the attribute
+         * <code>http://javax.xml.XMLConstants/property/accessExternalStylesheet</code>. Will silently fail to disable
+         * external stylesheet loading if the {@code TransformerFactory} doesn't support it.</p>
+         *
          * @return this
          */
         public Builder withExternalStylesheetLoadingDisabled() {
@@ -239,8 +286,12 @@ public class TransformerFactoryConfigurer {
 
         /**
          * Configures the factory to not enable extension functions.
-         * @return this
          *
+         * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+         * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to
+         * disable extension functions if the {@code TransformerFactory} doesn't support either.</p>
+         *
+         * @return this
          * @since XMLUnit 2.10.0
          */
         public Builder withExtensionFunctionsDisabled() {
@@ -250,6 +301,10 @@ public class TransformerFactoryConfigurer {
         /**
          * Configures the factory to enable secure processing which disables all external access as well as execution of
          * extension functions.
+         *
+         * <p>Tries to set the feature <code>http://javax.xml.XMLConstants/feature/secure-processing</code>. Will
+         * silently fail to enable secure processing if the {@code TransformerFactory} doesn't support it.</p>
+         *
          * @return this
          *
          * @since XMLUnit 2.10.0
@@ -260,9 +315,13 @@ public class TransformerFactoryConfigurer {
 
         /**
          * Configures the factory to enable or disable extension functions.
+         *
+         * <p>Tries to set the features <code>jdk.xml.enableExtensionFunctions</code> and
+         * <code>http://www.oracle.com/xml/jaxp/properties/enableExtensionFunctions</code>. Will silently fail to
+         * configure extension functions if the {@code TransformerFactory} doesn't support either.</p>
+         *
          * @param enabled whether to enable the feature
          * @return this
-         *
          * @since XMLUnit 2.14.1
          */
         public Builder withExtensionFunctionsEnabled(boolean enabled) {
