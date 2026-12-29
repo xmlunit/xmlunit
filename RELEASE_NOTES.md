@@ -16,6 +16,10 @@
   placeholder was meant to suppress.
   PR [xmlunit/#369](https://github.com/xmlunit/xmlunit/pull/369) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the `isValidAgainst` AssertJ assertions would create garbled error messages if the validation problem contained
+  percent signs.
+  PR [xmlunit/#373](https://github.com/xmlunit/xmlunit/pull/373) based on PR [xmlunit/#370](https://github.com/xmlunit/xmlunit/pull/370) by [@sharanggupta](https://github.com/sharanggupta)
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
