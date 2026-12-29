@@ -93,7 +93,8 @@ public class SimpleXpathEngine implements XpathEngine, XSLTConstants {
             .append("<xsl:output method=\"xml\" version=\"1.0\" encoding=\"UTF-8\"/>")
             .append("<xsl:template match=\"/\">")
             .append("<xpathResult>")
-            .append("<xsl:apply-templates select=\"").append(select)
+            .append("<xsl:apply-templates select=\"")
+            .append(escapeAttributeValue(select))
             .append("\" mode=\"result\"/>")
             .append("</xpathResult>")
             .append("</xsl:template>")
@@ -112,10 +113,51 @@ public class SimpleXpathEngine implements XpathEngine, XSLTConstants {
         return getXSLTBase()
             .append("<xsl:output method=\"text\"/>")
             .append("<xsl:template match=\"/\">")
-            .append("  <xsl:value-of select=\"").append(select).append("\"/>")
+            .append("  <xsl:value-of select=\"")
+            .append(escapeAttributeValue(select)).append("\"/>")
             .append("</xsl:template>")
             .append("</xsl:stylesheet>")
             .toString();
+    }
+
+    /**
+     * Encodes a string so that it survives being used as the value of
+     * a double-quoted attribute of this class' generated stylesheets.
+     *
+     * <p>Beside the markup delimiters this encodes tab, carriage
+     * return and line feed as character references because attribute
+     * value normalization would replace them with spaces.</p>
+     */
+    private static String escapeAttributeValue(String value) {
+        StringBuilder sb = new StringBuilder(value.length());
+        final int len = value.length();
+        for (int i = 0; i < len; i++) {
+            char c = value.charAt(i);
+            switch (c) {
+            case '&':
+                sb.append("&amp;");
+                break;
+            case '<':
+                sb.append("&lt;");
+                break;
+            case '"':
+                sb.append("&quot;");
+                break;
+            case '\t':
+                sb.append("&#9;");
+                break;
+            case '\n':
+                sb.append("&#10;");
+                break;
+            case '\r':
+                sb.append("&#13;");
+                break;
+            default:
+                sb.append(c);
+                break;
+            }
+        }
+        return sb.toString();
     }
 
     /**

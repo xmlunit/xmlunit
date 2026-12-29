@@ -37,6 +37,9 @@ POSSIBILITY OF SUCH DAMAGE.
 package org.custommonkey.xmlunit;
 
 import javax.xml.transform.OutputKeys;
+import org.custommonkey.xmlunit.exceptions.ConfigurationException;
+import org.custommonkey.xmlunit.exceptions.XpathException;
+import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 /**
@@ -72,6 +75,33 @@ public class test_SimpleXpathEngine extends AbstractXpathEngineTests {
             return;
         }
         super.testEvaluate();
+    }
+
+    public void testXpathContainingMarkupDelimiters() throws Exception {
+        Document doc = XMLUnit
+            .buildControlDocument("<test><a n=\"&amp;\"/><a n=\"b\"/>"
+                                  + "<a n=\"x&#9;y\"/></test>");
+        assertEquals(1, simpleXpathEngine
+                     .getMatchingNodes("//a[@n=\"&\"]", doc).getLength());
+        assertEquals(2, simpleXpathEngine
+                     .getMatchingNodes("//a[string-length(@n) < 2]", doc)
+                     .getLength());
+        assertEquals(1, simpleXpathEngine
+                     .getMatchingNodes("//a[@n='x\ty']", doc).getLength());
+    }
+
+    public void testXpathIsNotInterpretedAsStylesheetMarkup()
+        throws Exception {
+        try {
+            simpleXpathEngine
+                .evaluate("'a'\"/><xsl:value-of select=\"'b'",
+                          testDocument);
+            fail("expected Exception to be thrown but wasn't");
+        } catch (XpathException ex) {
+            // expected
+        } catch (ConfigurationException ex) {
+            // expected
+        }
     }
 
     public test_SimpleXpathEngine(String name) {
