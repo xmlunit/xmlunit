@@ -45,7 +45,7 @@ public class ShouldBeValid extends BasicErrorMessageFactory {
             }
 
             builder.append(" type=").append(problem.getType()).append(';');
-            builder.append(" message=").append(problem.getMessage());
+            builder.append(" message=").append(escapePercent(problem.getMessage()));
             builder.append("%n");
         }
 
@@ -59,5 +59,9 @@ public class ShouldBeValid extends BasicErrorMessageFactory {
         super("%nExpecting:%n <%s>%nto be valid but found following problems:%n%s",
                 unquotedString(systemId),
                 unquotedString(problems));
+    }
+
+    private static String escapePercent(String s) {
+        return s.replace("%", "%%");
     }
 }

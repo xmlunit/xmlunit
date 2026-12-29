@@ -21,6 +21,7 @@ import org.xmlunit.validation.Languages;
 import org.xmlunit.assertj.util.SetEnglishLocaleRule;
 
 import java.io.File;
+import java.io.StringReader;
 import java.util.regex.Pattern;
 
 import javax.xml.transform.stream.StreamSource;
@@ -204,5 +205,19 @@ public class XmlAssertValidationTest {
         StreamSource xml = new StreamSource(new File(TestResources.TEST_RESOURCE_DIR + "BookXsdGenerated.xml"));
 
         assertThat(xml).isValidAgainst((Schema) null);
+    }
+
+    @Test
+    public void testIsValidAgainst_withPercentSignInProblemMessage_shouldFail() {
+
+        thrown.expectAssertionError("1. line=1; column=11; type=ERROR;" +
+                " message=cvc-datatype-valid.1.2.1: '50%%' is not a valid value for 'integer'.");
+
+        String xml = "<a>50%</a>";
+        String xsd = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
+            + "<xs:element name=\"a\" type=\"xs:integer\"/>"
+            + "</xs:schema>";
+
+        assertThat(xml).isValidAgainst(new StreamSource(new StringReader(xsd)));
     }
 }
