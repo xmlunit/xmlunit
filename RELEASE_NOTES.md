@@ -27,6 +27,13 @@
   expression could also close the attribute and add its own elements to the stylesheet.
   PR [xmlunit/#375](https://github.com/xmlunit/xmlunit/pull/375) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the legacy `Validator` and the `XMLAssert.assertXMLValid` overloads that override the document's DOCTYPE no longer
+  treat any markup declaration containing the text `DOCTYPE ` as the declaration to replace. A comment in the prolog
+  that mentions `DOCTYPE` was swallowed together with the real declaration, and a declaration whose name was separated
+  from `<!DOCTYPE` by a tab, carriage return or line feed rather than a space was not recognized at all, so the
+  document kept its own declaration in addition to the one XMLUnit inserted and was no longer well formed.
+  PR by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
