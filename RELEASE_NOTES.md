@@ -20,6 +20,12 @@
   percent signs.
   PR [xmlunit/#373](https://github.com/xmlunit/xmlunit/pull/373) based on PR [xmlunit/#370](https://github.com/xmlunit/xmlunit/pull/370) by [@sharanggupta](https://github.com/sharanggupta)
 
+* `SimpleXpathEngine` now encodes the XPath expression before it becomes the `select` attribute of the stylesheet it
+  builds. An expression containing `"`, `<` or `&` made that stylesheet malformed, so the engine rejected XPaths the
+  `Jaxp13XpathEngine` evaluates fine. A tab, carriage return or line feed inside an expression was replaced with a
+  space by attribute value normalization and the engine silently returned the result of a different expression. An
+  expression could also close the attribute and add its own elements to the stylesheet.
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
