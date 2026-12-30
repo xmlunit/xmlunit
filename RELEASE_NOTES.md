@@ -25,6 +25,7 @@
   `Jaxp13XpathEngine` evaluates fine. A tab, carriage return or line feed inside an expression was replaced with a
   space by attribute value normalization and the engine silently returned the result of a different expression. An
   expression could also close the attribute and add its own elements to the stylesheet.
+  PR [xmlunit/#375](https://github.com/xmlunit/xmlunit/pull/375) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
