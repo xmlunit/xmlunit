@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2001-2015 Jeff Martin, Tim Bacon
+Copyright (c) 2001-2015,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -118,4 +118,3 @@ public class test_SimpleXpathEngine extends AbstractXpathEngineTests {
     }
 
 }
-
