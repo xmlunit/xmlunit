@@ -116,6 +116,7 @@ public class DefaultNodeMatcher implements NodeMatcher {
                 Match testMatch = findMatchingNode(control, testList,
                     lastMatch.index, unmatchedTestIndexes, e);
                 if (testMatch != null) {
+                    lastMatch = testMatch;
                     unmatchedControlIndexes.remove(Integer.valueOf(i));
                     unmatchedTestIndexes.remove(testMatch.index);
                     matches.put(control, testMatch.node);
