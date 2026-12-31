@@ -1,6 +1,6 @@
 /*
 ******************************************************************
-Copyright (c) 2007,2015-2016 Jeff Martin, Tim Bacon
+Copyright (c) 2007,2015-2016,2026 Jeff Martin, Tim Bacon
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -276,7 +276,7 @@ final class DoctypeSupport {
         }
         return i.toIntArray();
     }
-    
+
     private static class IntBufferReadable implements Readable {
         private final int[] buf;
         private int off;
