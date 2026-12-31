@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import javax.xml.namespace.QName;
 import org.xmlunit.util.IsNullPredicate;
@@ -513,12 +514,10 @@ public final class ElementSelectors {
             @Override
             public boolean canBeCompared(Element controlElement,
                                          Element testElement) {
-                Iterable<Node> controlChildren = engine.selectNodes(xpath, controlElement);
-                int expected = Linqy.count(controlChildren);
-                int matched =
-                    Linqy.count(nm.match(controlChildren,
-                                         engine.selectNodes(xpath, testElement)));
-                return expected == matched;
+                List<Node> controlChildren = Linqy.asList(engine.selectNodes(xpath, controlElement));
+                List<Node> testChildren = Linqy.asList(engine.selectNodes(xpath, testElement));
+                return controlChildren.size() == testChildren.size()
+                    && controlChildren.size() == Linqy.count(nm.match(controlChildren, testChildren));
             }
         };
     }
