@@ -441,6 +441,22 @@ public class ElementSelectorsTest {
     }
 
     @Test
+    public void xpathRequiresAllSelectedChildrenOnBothSidesToMatch() {
+        Element empty = doc.createElement(FOO);
+        Element one = doc.createElement(FOO);
+        one.appendChild(doc.createElement(BAR));
+        Element two = doc.createElement(FOO);
+        two.appendChild(doc.createElement(BAR));
+        two.appendChild(doc.createElement(BAR));
+
+        ElementSelector selector = ElementSelectors.byXPath("./bar", ElementSelectors.byName);
+        assertFalse(selector.canBeCompared(one, two));
+        assertFalse(selector.canBeCompared(two, one));
+        assertFalse(selector.canBeCompared(empty, one));
+        assertTrue(selector.canBeCompared(empty, doc.createElement(FOO)));
+    }
+
+    @Test
     public void xpathUsesXpathEngine() throws Exception {
         final JAXPXPathEngine real = new JAXPXPathEngine();
         XPathEngine mock = Mockito.mock(XPathEngine.class);
