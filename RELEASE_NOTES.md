@@ -34,6 +34,10 @@
   document kept its own declaration in addition to the one XMLUnit inserted and was no longer well formed.
   PR [xmlunit/#377](https://github.com/xmlunit/xmlunit/pull/377) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
+* the `byXpath` `ElementSelector` would accept matches when the XPath selected more elements of the test document than
+  of the control document.
+  PR [xmlunit/#378](https://github.com/xmlunit/xmlunit/pull/378) by [@xiex16070-jpg](https://github.com/xiex16070-jpg)
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
