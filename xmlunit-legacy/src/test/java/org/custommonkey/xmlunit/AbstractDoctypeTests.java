@@ -144,6 +144,25 @@ public abstract class AbstractDoctypeTests extends TestCase {
                      " " + NO_DTD, "ni", "shrubbery");
     }
 
+    public void testCommentMentioningDoctypeIsKept() throws IOException {
+        String comment = "<!-- see the DOCTYPE below -->";
+        assertEquals("<!DOCTYPE ni SYSTEM \"shrubbery\">" + comment + NO_DTD,
+                     comment + NO_DTD, "ni", "shrubbery");
+    }
+
+    public void testDTDAfterCommentMentioningDoctype() throws IOException {
+        String comment = "<!-- see the DOCTYPE below -->";
+        assertEquals("<!DOCTYPE ni SYSTEM \"shrubbery\">" + comment,
+                     comment + "<!DOCTYPE cartoons SYSTEM \"llama\">",
+                     "ni", "shrubbery");
+    }
+
+    public void testExternalDTDWithTabAfterDoctype() throws IOException {
+        assertEquals("<!DOCTYPE ni SYSTEM \"shrubbery\">",
+                     "<!DOCTYPE\tcartoons SYSTEM \"llama\">", "ni",
+                     "shrubbery");
+    }
+
     public void testWhitespaceAfterComment() throws IOException {
         assertEquals("<!DOCTYPE ni SYSTEM \"shrubbery\">"
                      + COMMENT + " "

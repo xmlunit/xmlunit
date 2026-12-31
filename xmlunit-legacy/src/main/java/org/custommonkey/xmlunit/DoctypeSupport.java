@@ -58,7 +58,7 @@ final class DoctypeSupport {
     static final String DOCTYPE = "DOCTYPE ";
     static final String SYSTEM = " SYSTEM \"";
     private static final int[] DOCTYPE_INTS = {
-        'D', 'O', 'C', 'T', 'Y', 'P', 'E', ' '
+        'D', 'O', 'C', 'T', 'Y', 'P', 'E'
     };
 
     private boolean hasSplit;
@@ -167,10 +167,7 @@ final class DoctypeSupport {
                         ready = true;
                     } else {
                         // comment or doctype
-                        IntegerBuffer b =
-                            new IntegerBuffer(elementOrDeclOr.length);
-                        b.append(elementOrDeclOr);
-                        if (b.indexOf(DOCTYPE_INTS) == -1) {
+                        if (!isDoctypeDecl(elementOrDeclOr)) {
                             after.append('<');
                             after.append(elementOrDeclOr);
                         } else {
@@ -209,10 +206,7 @@ final class DoctypeSupport {
                         stillNeedToSeeDoctype = false;
                     } else {
                         // comment or doctype
-                        IntegerBuffer b =
-                            new IntegerBuffer(elementOrDeclOr.length);
-                        b.append(elementOrDeclOr);
-                        if (b.indexOf(DOCTYPE_INTS) == -1) {
+                        if (!isDoctypeDecl(elementOrDeclOr)) {
                             after.append('<');
                             after.append(elementOrDeclOr);
                         } else {
@@ -234,6 +228,37 @@ final class DoctypeSupport {
             ? new IntBufferReadable(before) : null;
         afterDoctype = after.size() > 0
             ? new IntBufferReadable(after) : null;
+    }
+
+    /**
+     * Is the given markup declaration - everything between {@code <}
+     * and the matching {@code >}, so starting with the {@code !} - a
+     * DOCTYPE declaration?
+     *
+     * <p>Only the start of the declaration is looked at, a comment
+     * that happens to contain the word DOCTYPE somewhere is not a
+     * DOCTYPE declaration.</p>
+     */
+    private static boolean isDoctypeDecl(int[] decl) {
+        int start = 1;
+        while (start < decl.length && isXmlWhitespace(decl[start])) {
+            start++;
+        }
+        // the name of the doctype must be separated from DOCTYPE by
+        // whitespace, so there is at least one more character
+        if (start + DOCTYPE_INTS.length >= decl.length) {
+            return false;
+        }
+        for (int i = 0; i < DOCTYPE_INTS.length; i++) {
+            if (decl[start + i] != DOCTYPE_INTS[i]) {
+                return false;
+            }
+        }
+        return isXmlWhitespace(decl[start + DOCTYPE_INTS.length]);
+    }
+
+    private static boolean isXmlWhitespace(int c) {
+        return c == ' ' || c == '\t' || c == '\r' || c == '\n';
     }
 
     private int[] readUntilCloseCharIsReached() throws IOException {
