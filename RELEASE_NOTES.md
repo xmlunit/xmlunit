@@ -32,7 +32,7 @@
   that mentions `DOCTYPE` was swallowed together with the real declaration, and a declaration whose name was separated
   from `<!DOCTYPE` by a tab, carriage return or line feed rather than a space was not recognized at all, so the
   document kept its own declaration in addition to the one XMLUnit inserted and was no longer well formed.
-  PR by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
+  PR [xmlunit/#377](https://github.com/xmlunit/xmlunit/pull/377) by [@uchiha-bug-hunter](https://github.com/uchiha-bug-hunter)
 
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
