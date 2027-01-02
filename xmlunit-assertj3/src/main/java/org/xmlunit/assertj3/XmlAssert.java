@@ -170,6 +170,29 @@ public class XmlAssert extends AbstractAssert<XmlAssert, Object> {
     }
 
     /**
+     * Forbids access to external DTDs and entities when parsing the schema and
+     * validating the actual value.
+     *
+     * <p>By default external DTDs and entities referenced by the
+     * actual value are accessed while it is validated. Use this
+     * method when validating untrusted input. A value that needs an
+     * external DTD or entity will be reported as invalid.</p>
+     *
+     * <p>This only affects the assertions that perform a validation
+     * like {@link #isValid} or {@link #isValidAgainst}.</p>
+     *
+     * @throws AssertionError if the actual value is {@code null}.
+     * @return this
+     * @see org.xmlunit.validation.JAXPValidator#setDisableExternalDtdAccess
+     * @since XMLUnit 2.14.2
+     */
+    public XmlAssert withExternalDtdAccessDisabled() {
+        isNotNull();
+        this.config.disableExternalDtdAccess = true;
+        return this;
+    }
+
+    /**
      * Create {@link MultipleNodeAssert} from nodes selecting by given <b>xPath</b>.
      *
      * @throws AssertionError if the xPath is blank.

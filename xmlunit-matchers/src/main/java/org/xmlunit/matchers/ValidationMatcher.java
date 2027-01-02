@@ -36,6 +36,11 @@ import java.util.Arrays;
 /**
  * Hamcrest Matcher for XML Validation against W3C XML Schema using
  * {@link JAXPValidator}.
+ *
+ * <p><strong>Security note:</strong> by default external DTDs and entities
+ * referenced by the instance document are accessed while it is validated. Use
+ * {@link #withExternalDtdAccessDisabled} to forbid this when validating
+ * untrusted input.</p>
  */
 public class ValidationMatcher extends BaseMatcher {
 
@@ -43,6 +48,7 @@ public class ValidationMatcher extends BaseMatcher {
     private final Schema schema;
     private Source instance;
     private ValidationResult result;
+    private boolean disableExternalDtdAccess;
 
     /**
      * @param schemaSource schema source document(s)
@@ -78,10 +84,27 @@ public class ValidationMatcher extends BaseMatcher {
         this.schema = schema;
     }
 
+    /**
+     * Forbids access to external DTDs and entities when parsing the schema and
+     * validating the instance.
+     *
+     * <p>An instance document that needs an external DTD or entity
+     * will be reported as invalid.</p>
+     *
+     * @return this
+     * @see JAXPValidator#setDisableExternalDtdAccess
+     * @since XMLUnit 2.14.2
+     */
+    public ValidationMatcher withExternalDtdAccessDisabled() {
+        disableExternalDtdAccess = true;
+        return this;
+    }
+
     @Override
     public boolean matches(Object instance) {
         this.instance = Input.from(instance).build();
         JAXPValidator v = new JAXPValidator(Languages.W3C_XML_SCHEMA_NS_URI);
+        v.setDisableExternalDtdAccess(disableExternalDtdAccess);
         if (schema != null) {
             v.setSchema(schema);
         } else if (schemaSource.length > 0) {

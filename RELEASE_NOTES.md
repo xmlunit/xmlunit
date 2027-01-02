@@ -38,6 +38,10 @@
   of the control document.
   PR [xmlunit/#378](https://github.com/xmlunit/xmlunit/pull/378) by [@xiex16070-jpg](https://github.com/xiex16070-jpg)
 
+* added `withExternalDtdAccessDisabled` to `ValidationMatcher` and both `XmlAssert` classes. It forbids access to
+  external DTDs and entities during validation by using `JAXPValidator#setDisableExternalDtdAccess`, which was not
+  reachable from the Hamcrest and AssertJ modules. The default remains to allow loading of external content.
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
