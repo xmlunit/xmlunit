@@ -38,6 +38,9 @@
   of the control document.
   PR [xmlunit/#378](https://github.com/xmlunit/xmlunit/pull/378) by [@xiex16070-jpg](https://github.com/xiex16070-jpg)
 
+* `DefaultNodeMatcher` no longer walks over all test nodes that have already been matched when it searches for the next
+  match, which speeds up comparing elements with many thousands of children. The matches themselves are unchanged.
+
 ## XMLUnit for Java 2.14.1 - /Released 2026-12-19/
 
 * builds are reproducible now
