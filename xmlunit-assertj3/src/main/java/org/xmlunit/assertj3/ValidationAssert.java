@@ -45,11 +45,14 @@ public class ValidationAssert extends AbstractAssert<ValidationAssert, Source> {
 
     private final Source[] schemaSources;
     private final Schema schema;
+    private final boolean disableExternalDtdAccess;
 
-    private ValidationAssert(Source actual, Source[] schemaSources, Schema schema) {
+    private ValidationAssert(Source actual, Source[] schemaSources, Schema schema,
+                             boolean disableExternalDtdAccess) {
         super(actual, ValidationAssert.class);
         this.schemaSources = schemaSources;
         this.schema = schema;
+        this.disableExternalDtdAccess = disableExternalDtdAccess;
     }
 
     static ValidationAssert create(Object xmlSource, XmlAssertConfig config, Object... schemaSources) {
@@ -68,7 +71,7 @@ public class ValidationAssert extends AbstractAssert<ValidationAssert, Source> {
             sources[i] = Input.from(schemaSources[i]).build();
         }
 
-        return withAssertInfo(new ValidationAssert(source, sources, null), config.info);
+        return withAssertInfo(new ValidationAssert(source, sources, null, config.disableExternalDtdAccess), config.info);
     }
 
     static ValidationAssert create(Object xmlSource, Schema schema, XmlAssertConfig config) {
@@ -78,19 +81,20 @@ public class ValidationAssert extends AbstractAssert<ValidationAssert, Source> {
 
         Source source = Input.from(xmlSource).build();
 
-        return withAssertInfo(new ValidationAssert(source, null, schema), config.info);
+        return withAssertInfo(new ValidationAssert(source, null, schema, config.disableExternalDtdAccess), config.info);
     }
 
     static ValidationAssert create(Object xmlSource, XmlAssertConfig config) {
 
         Source source = Input.from(xmlSource).build();
 
-        return withAssertInfo(new ValidationAssert(source, null, null), config.info);
+        return withAssertInfo(new ValidationAssert(source, null, null, config.disableExternalDtdAccess), config.info);
     }
 
     private ValidationResult validate() {
 
         JAXPValidator validator = new JAXPValidator(Languages.W3C_XML_SCHEMA_NS_URI);
+        validator.setDisableExternalDtdAccess(disableExternalDtdAccess);
         if (schema != null) {
             validator.setSchema(schema);
         } else if (schemaSources != null && schemaSources.length > 0) {

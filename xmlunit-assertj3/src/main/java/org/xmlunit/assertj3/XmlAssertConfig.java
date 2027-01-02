@@ -29,6 +29,7 @@ class XmlAssertConfig {
     DocumentBuilderFactory dbf;
     XPathFactory xpf;
     Map<String, String> prefix2Uri;
+    boolean disableExternalDtdAccess;
 
     XmlAssertConfig(WritableAssertionInfo info) {
         this.info = info;

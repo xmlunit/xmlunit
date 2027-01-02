@@ -16,11 +16,14 @@ package org.xmlunit.assertj3;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.xmlunit.TestResources;
 import org.xmlunit.validation.Languages;
 import org.xmlunit.assertj3.util.SetEnglishLocaleRule;
 
 import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.StringReader;
 import java.util.regex.Pattern;
 
@@ -32,6 +35,9 @@ import static org.xmlunit.assertj3.ExpectedException.none;
 import static org.xmlunit.assertj3.XmlAssert.assertThat;
 
 public class XmlAssertValidationTest {
+
+    @Rule
+    public TemporaryFolder tempFolder = new TemporaryFolder();
 
     @Rule
     public ExpectedException thrown = none();
@@ -219,5 +225,88 @@ public class XmlAssertValidationTest {
             + "</xs:schema>";
 
         assertThat(xml).isValidAgainst(new StreamSource(new StringReader(xsd)));
+    }
+
+    @Test
+    public void testIsValidAgainst_shouldAccessExternalEntityByDefault() throws Exception {
+        assertThat(instanceWithExternalEntity()).isValidAgainst(schemaRequiringExternalContent());
+    }
+
+    @Test
+    public void testIsNotValidAgainst_withExternalDtdAccessDisabled_shouldNotAccessExternalEntity() throws Exception {
+        assertThat(instanceWithExternalEntity())
+            .withExternalDtdAccessDisabled()
+            .isNotValidAgainst(schemaRequiringExternalContent());
+    }
+
+    @Test
+    public void testIsValidAgainst_shouldAccessExternalDtdByDefault() throws Exception {
+        assertThat(instanceWithExternalDtd()).isValidAgainst(schemaRequiringExternalContent());
+    }
+
+    @Test
+    public void testIsNotValidAgainst_withExternalDtdAccessDisabled_shouldNotAccessExternalDtd() throws Exception {
+        assertThat(instanceWithExternalDtd())
+            .withExternalDtdAccessDisabled()
+            .isNotValidAgainst(schemaRequiringExternalContent());
+    }
+
+    @Test
+    public void testIsNotValidAgainst_withSchemaAndExternalDtdAccessDisabled_shouldNotAccessExternalEntity()
+        throws Exception {
+        Schema schema = SchemaFactory.newInstance(Languages.W3C_XML_SCHEMA_NS_URI)
+            .newSchema(schemaRequiringExternalContent());
+
+        assertThat(instanceWithExternalEntity())
+            .withExternalDtdAccessDisabled()
+            .isNotValidAgainst(schema);
+    }
+
+    @Test
+    public void testIsInvalid_withExternalDtdAccessDisabled_shouldNotAccessExternalEntity() throws Exception {
+        String instance = instanceWithExternalEntity()
+            .replace("<root>", "<root xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'"
+                     + " xsi:noNamespaceSchemaLocation='" + schemaRequiringExternalContent().getSystemId() + "'>");
+
+        assertThat(instance).isValid();
+        assertThat(instance).withExternalDtdAccessDisabled().isInvalid();
+    }
+
+    @Test
+    public void testIsValidAgainst_withExternalDtdAccessDisabled_shouldPass() {
+        StreamSource xml = new StreamSource(new File(TestResources.TEST_RESOURCE_DIR + "BookXsdGenerated.xml"));
+        StreamSource xsd = new StreamSource(new File(TestResources.BOOK_XSD));
+
+        assertThat(xml).withExternalDtdAccessDisabled().isValidAgainst(xsd);
+    }
+
+    private String instanceWithExternalEntity() throws IOException {
+        return "<!DOCTYPE root [<!ENTITY ext SYSTEM '" + write("entity.txt", "INJECTED") + "'>]>"
+            + "<root>&ext;</root>";
+    }
+
+    private String instanceWithExternalDtd() throws IOException {
+        return "<!DOCTYPE root SYSTEM '" + write("root.dtd", "<!ENTITY ext 'INJECTED'>") + "'>"
+            + "<root>&ext;</root>";
+    }
+
+    /** Only accepts INJECTED, i.e. the content that is only present in the external entity or DTD. */
+    private StreamSource schemaRequiringExternalContent() throws IOException {
+        return new StreamSource(write("root.xsd",
+            "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>"
+            + "<xs:element name='root'><xs:simpleType><xs:restriction base='xs:string'>"
+            + "<xs:enumeration value='INJECTED'/>"
+            + "</xs:restriction></xs:simpleType></xs:element></xs:schema>"));
+    }
+
+    private String write(String name, String content) throws IOException {
+        File f = tempFolder.newFile(name);
+        FileWriter w = new FileWriter(f);
+        try {
+            w.write(content);
+        } finally {
+            w.close();
+        }
+        return f.toURI().toString();
     }
 }

@@ -16,6 +16,7 @@ package org.xmlunit.matchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
+import org.junit.rules.TemporaryFolder;
 import org.xmlunit.TestResources;
 import org.xmlunit.validation.Languages;
 
@@ -23,6 +24,8 @@ import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 
 import static org.hamcrest.CoreMatchers.both;
 import static org.hamcrest.CoreMatchers.is;
@@ -38,6 +41,9 @@ import static org.xmlunit.matchers.ValidationMatcher.valid;
  * Tests for ValidationMatcher.
  */
 public class ValidationMatcherTest {
+
+    @Rule
+    public TemporaryFolder tempFolder = new TemporaryFolder();
 
     @Rule
     public ExpectedException thrown = ExpectedException.none();
@@ -141,4 +147,70 @@ public class ValidationMatcherTest {
 
     }
 
+    @Test
+    public void accessesExternalEntityByDefault() throws Exception {
+        assertThat(instanceWithExternalEntity(), is(valid(schemaRequiringExternalContent())));
+    }
+
+    @Test
+    public void canDisableAccessToExternalEntity() throws Exception {
+        assertThat(instanceWithExternalEntity(),
+                   is(not(valid(schemaRequiringExternalContent()).withExternalDtdAccessDisabled())));
+    }
+
+    @Test
+    public void accessesExternalDtdByDefault() throws Exception {
+        assertThat(instanceWithExternalDtd(), is(valid(schemaRequiringExternalContent())));
+    }
+
+    @Test
+    public void canDisableAccessToExternalDtd() throws Exception {
+        assertThat(instanceWithExternalDtd(),
+                   is(not(valid(schemaRequiringExternalContent()).withExternalDtdAccessDisabled())));
+    }
+
+    @Test
+    public void canDisableExternalDtdAccessWhenSchemaIsCreatedExternally() throws Exception {
+        Schema schema = SchemaFactory.newInstance(Languages.W3C_XML_SCHEMA_NS_URI)
+            .newSchema(schemaRequiringExternalContent());
+        assertThat(instanceWithExternalEntity(),
+                   is(not(valid(schema).withExternalDtdAccessDisabled())));
+    }
+
+    @Test
+    public void stillValidatesInstanceWhenExternalDtdAccessIsDisabled() {
+        assertThat(new StreamSource(new File(TEST_RESOURCE_DIR + "BookXsdGenerated.xml")),
+                   is(valid(new StreamSource(new File(TestResources.BOOK_XSD)))
+                      .withExternalDtdAccessDisabled()));
+    }
+
+    private String instanceWithExternalEntity() throws IOException {
+        return "<!DOCTYPE root [<!ENTITY ext SYSTEM '" + write("entity.txt", "INJECTED") + "'>]>"
+            + "<root>&ext;</root>";
+    }
+
+    private String instanceWithExternalDtd() throws IOException {
+        return "<!DOCTYPE root SYSTEM '" + write("root.dtd", "<!ENTITY ext 'INJECTED'>") + "'>"
+            + "<root>&ext;</root>";
+    }
+
+    /** Only accepts INJECTED, i.e. the content that is only present in the external entity or DTD. */
+    private StreamSource schemaRequiringExternalContent() throws IOException {
+        return new StreamSource(write("root.xsd",
+            "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>"
+            + "<xs:element name='root'><xs:simpleType><xs:restriction base='xs:string'>"
+            + "<xs:enumeration value='INJECTED'/>"
+            + "</xs:restriction></xs:simpleType></xs:element></xs:schema>"));
+    }
+
+    private String write(String name, String content) throws IOException {
+        File f = tempFolder.newFile(name);
+        FileWriter w = new FileWriter(f);
+        try {
+            w.write(content);
+        } finally {
+            w.close();
+        }
+        return f.toURI().toString();
+    }
 }
