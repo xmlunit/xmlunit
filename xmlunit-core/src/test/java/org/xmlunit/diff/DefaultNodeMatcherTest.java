@@ -13,6 +13,7 @@
 */
 package org.xmlunit.diff;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -122,6 +123,38 @@ public class DefaultNodeMatcherTest {
         // byName
         assertSame(control1, result.get(1).getKey());
         assertSame(test2, result.get(1).getValue());
+    }
+
+    @Test
+    public void nodesLeftOverByFirstSelectorAreMatchedInOrderByNextOne() {
+        final int pairs = 100;
+        List<Node> control = new ArrayList<Node>();
+        List<Node> test = new ArrayList<Node>();
+        for (int i = 0; i < pairs; i++) {
+            control.add(elementWithText("same" + i));
+            control.add(elementWithText("control" + i));
+            test.add(elementWithText("same" + (pairs - 1 - i)));
+            test.add(elementWithText("test" + i));
+        }
+
+        DefaultNodeMatcher m =
+            new DefaultNodeMatcher(ElementSelectors.byNameAndText, ElementSelectors.byName);
+        List<Map.Entry<Node, Node>> result = Linqy.asList(m.match(control, test));
+        assertEquals(2 * pairs, result.size());
+
+        for (int i = 0; i < pairs; i++) {
+            assertSame(control.get(2 * i), result.get(i).getKey());
+            assertSame(test.get(2 * (pairs - 1 - i)), result.get(i).getValue());
+
+            assertSame(control.get(2 * i + 1), result.get(pairs + i).getKey());
+            assertSame(test.get(2 * i + 1), result.get(pairs + i).getValue());
+        }
+    }
+
+    private Element elementWithText(String text) {
+        Element e = doc.createElement("a");
+        e.appendChild(doc.createTextNode(text));
+        return e;
     }
 
 }

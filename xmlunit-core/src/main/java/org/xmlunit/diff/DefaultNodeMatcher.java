@@ -13,6 +13,7 @@
 */
 package org.xmlunit.diff;
 
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -96,10 +97,8 @@ public class DefaultNodeMatcher implements NodeMatcher {
         List<Node> controlList = Linqy.asList(controlNodes);
         List<Node> testList = Linqy.asList(testNodes);
         final int testSize = testList.size();
-        Set<Integer> unmatchedTestIndexes = new HashSet<Integer>();
-        for (int i = 0; i < testSize; i++) {
-            unmatchedTestIndexes.add(Integer.valueOf(i));
-        }
+        BitSet unmatchedTestIndexes = new BitSet(testSize);
+        unmatchedTestIndexes.set(0, testSize);
         final int controlSize = controlList.size();
         Set<Integer> unmatchedControlIndexes = new HashSet<Integer>();
         for (int i = 0; i < controlSize; i++) {
@@ -117,7 +116,7 @@ public class DefaultNodeMatcher implements NodeMatcher {
                     lastMatch.index, unmatchedTestIndexes, e);
                 if (testMatch != null) {
                     unmatchedControlIndexes.remove(Integer.valueOf(i));
-                    unmatchedTestIndexes.remove(testMatch.index);
+                    unmatchedTestIndexes.clear(testMatch.index);
                     matches.put(control, testMatch.node);
                 }
             }
@@ -128,7 +127,7 @@ public class DefaultNodeMatcher implements NodeMatcher {
     private Match findMatchingNode(final Node searchFor,
                                    final List<Node> searchIn,
                                    final int indexOfLastMatch,
-                                   final Set<Integer> availableIndexes,
+                                   final BitSet availableIndexes,
                                    final ElementSelector e) {
         final int searchSize = searchIn.size();
         Match m = searchIn(searchFor, searchIn,
@@ -141,13 +140,12 @@ public class DefaultNodeMatcher implements NodeMatcher {
 
     private Match searchIn(final Node searchFor,
                            final List<Node> searchIn,
-                           final Set<Integer> availableIndexes,
+                           final BitSet availableIndexes,
                            final int fromInclusive, final int toExclusive,
                            final ElementSelector e) {
-        for (int i = fromInclusive; i < toExclusive; i++) {
-            if (!availableIndexes.contains(Integer.valueOf(i))) {
-                continue;
-            }
+        for (int i = availableIndexes.nextSetBit(fromInclusive);
+             i >= 0 && i < toExclusive;
+             i = availableIndexes.nextSetBit(i + 1)) {
             if (nodesMatch(searchFor, searchIn.get(i), e)) {
                 return new Match(searchIn.get(i), i);
             }
